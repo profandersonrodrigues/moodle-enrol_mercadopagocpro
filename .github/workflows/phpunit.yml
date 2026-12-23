@@ -42,6 +42,7 @@ jobs:
           coverage: none
       - name: Prepare isolated Moodle
         run: |
+          sudo locale-gen en_AU.UTF-8
           mkdir data phpunit
           echo ci_only > dbpass
           cp plugin/.github/moodle-config.php.dist moodle/config.php
