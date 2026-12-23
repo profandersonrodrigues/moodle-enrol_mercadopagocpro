@@ -184,6 +184,15 @@ class payment_processor
             return processing_result::ignored('The merchant order carries no payments yet.');
         }
 
+        // A pending or rejected attempt can precede the successful one. Use the
+        // order status only to prioritise lookups. The payment endpoint remains
+        // authoritative for the reference, amount, currency and current status.
+        $priority = static function ($attempt): int {
+            $state = is_object($attempt) ? ($attempt->status ?? null) : ($attempt['status'] ?? null);
+            return in_array($state, status::transitional(), true) || $state === status::REJECTED ? 1 : 0;
+        };
+        usort($payments, static fn($a, $b) => $priority($a) <=> $priority($b));
+
         $last = processing_result::ignored('No payment of the merchant order could be processed.');
         foreach ($payments as $orderpayment) {
             $id = is_object($orderpayment) ? ($orderpayment->id ?? null) : ($orderpayment['id'] ?? null);

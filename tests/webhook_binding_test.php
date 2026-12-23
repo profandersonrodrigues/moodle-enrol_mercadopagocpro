@@ -30,18 +30,19 @@ require_once($CFG->dirroot . '/enrol/mercadopagocpro/tests/helper_trait.php');
  * Regression tests: transaction identity must come from an API payment reference.
  *
  * @package enrol_mercadopagocpro
- * @covers \enrol_mercadopagocpro\local\webhook_handler
- * @covers \enrol_mercadopagocpro\local\payment_processor
  */
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_mercadopagocpro\local\webhook_handler::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_mercadopagocpro\local\payment_processor::class)]
 final class webhook_binding_test extends \advanced_testcase {
     use helper_trait;
 
     /**
+     * @param array $fields Instance overrides.
      * @return array{0:\stdClass,1:\stdClass,2:\stdClass,3:\stdClass}
      */
-    private function prepare_purchase(): array {
+    private function prepare_purchase(array $fields = []): array {
         $this->setup_plugin();
-        [$course, $instance] = $this->create_course_with_instance();
+        [$course, $instance] = $this->create_course_with_instance($fields);
         $buyer = $this->getDataGenerator()->create_user();
         $txn = transaction::create($instance, $buyer, instance_settings::from_instance($instance));
         return [$course, $instance, $buyer, $txn];
@@ -165,5 +166,48 @@ final class webhook_binding_test extends \advanced_testcase {
         $this->assertSame(200, $this->notify('99887777', $instance, 'merchant_order')['status']);
         $this->assertSame(status::ENROLMENT_ACTIVE, transaction::get((int)$older->id)->enrolmentstate);
         $this->assertSame(status::LOCAL_CREATED, transaction::get((int)$newer->id)->status);
+    }
+
+    /** An underpayment must not grant access, even when signed and approved. */
+    public function test_brl_underpayment_then_exact_amount(): void {
+        [$course, $instance, $buyer, $txn] = $this->prepare_purchase(['currency' => 'BRL']);
+        $context = \context_course::instance($course->id);
+        foreach ([1122334461 => 99.99, 1122334462 => 100.00] as $id => $amount) {
+            $this->mpclient->push_payment([
+                'id' => $id,
+                'transaction_amount' => $amount,
+                'currency_id' => 'BRL',
+                'external_reference' => $txn->externalreference,
+            ]);
+            $this->assertSame(200, $this->notify((string)$id, $instance)['status']);
+            $this->assertSame($amount === 100.00, is_enrolled($context, $buyer, '', true));
+        }
+    }
+
+    /** A pending attempt must not hide a later approved payment. */
+    public function test_merchant_order_pending_then_approved(): void {
+        [$course, $instance, $buyer, $txn] = $this->prepare_purchase();
+        $attempts = [['id' => 1122334463, 'status' => 'pending'], ['id' => 1122334464, 'status' => 'approved']];
+        foreach ([$attempts, array_reverse($attempts)] as $order) {
+            $this->mpclient->push(['id' => 99887766, 'payments' => $order]);
+            $this->mpclient->push_payment($attempts[1] + ['external_reference' => $txn->externalreference]);
+            $this->assertSame(200, $this->notify('99887766', $instance, 'merchant_order')['status']);
+            $this->assertStringContainsString('/payments/1122334464', $this->mpclient->last_uri());
+            $this->assertTrue(is_enrolled(\context_course::instance($course->id), $buyer, '', true));
+            $this->assertSame('1122334464', (string)transaction::get((int)$txn->id)->paymentid);
+        }
+    }
+
+    /** The order summary alone cannot grant access. */
+    public function test_order_approval_requires_payment_confirmation(): void {
+        [$course, $instance, $buyer, $txn] = $this->prepare_purchase();
+        $this->mpclient->push(['id' => 99887766, 'payments' => [['id' => 1122334465, 'status' => 'approved']]]);
+        $this->mpclient->push_payment([
+            'id' => 1122334465,
+            'status' => 'pending',
+            'external_reference' => $txn->externalreference,
+        ]);
+        $this->assertSame(200, $this->notify('99887766', $instance, 'merchant_order')['status']);
+        $this->assertFalse(is_enrolled(\context_course::instance($course->id), $buyer, '', true));
     }
 }

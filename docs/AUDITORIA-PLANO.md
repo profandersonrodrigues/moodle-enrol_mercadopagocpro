@@ -1,0 +1,46 @@
+# Auditoria e plano de entrega do Mercado Pago Checkout Pro
+
+**Decisão — manter em desenvolvimento.** Não liberar cobranças reais até concluir a homologação. A revisão inclui PHPUnit com respostas simuladas do Mercado Pago. O estado de qualquer instalação em produção permanece desconhecido.
+
+## Homologação local de 23/12/2026
+
+Moodle 5.2.2, PHP 8.3.36, PostgreSQL 16.16 isolado em Docker e PHPUnit 11.5.55. A suíte original passou com 80 testes, 251 asserções e nove avisos sobre anotações de cobertura. Migramos essas anotações para atributos. Resultado final local — 83 testes e 265 asserções, sem falhas ou avisos do PHPUnit.
+
+O cenário com uma tentativa pendente antes da aprovada falhou na primeira execução. A correção prioriza a consulta de pagamentos antes das tentativas pendentes e recusadas quando o resumo informa esses estados. A consulta individual continua obrigatória. Os testes cobrem as duas ordenações e o caso em que o resumo indica aprovação e a consulta individual indica pendência. Ainda precisamos avaliar resumos incompletos, várias tentativas liquidadas e eventos de estorno fora de ordem.
+
+No teste com webhook assinado e curso de R$ 100,00, R$ 99,99 não liberou acesso e R$ 100,00 liberou. A suíte também cobre assinatura inválida, ausente ou não verificável, referência divergente, moeda ausente ou incorreta, duplicidade de aprovação, reembolso e contestação.
+
+Para reproduzir em ambiente descartável, seguir .github/workflows/phpunit.yml. O arquivo .github/moodle-config.php.dist destina-se ao banco temporário desse fluxo. Após instalar o plugin em public/enrol/mercadopagocpro e inicializar o PHPUnit, executar na raiz do Moodle:
+
+```sh
+vendor/bin/phpunit --testsuite enrol_mercadopagocpro_testsuite --fail-on-warning --fail-on-phpunit-deprecation
+```
+
+Pendentes de homologação independente: concorrência entre processos, atualização com dados antigos, Moodle 5.3, Behat e integração com contas de teste do Mercado Pago. Nenhum pagamento real foi processado.
+
+## Ponto de partida antes da homologação
+
+Na conversa “Moodle - Detalhes”, o objetivo era simplificar cadastro, compra e entrada no curso. A conversa mencionava outro plugin, de harregoces. Aqui o componente é enrol_mercadopagocpro, de Tentor & Associates. A conversa “Auditoria dos repositórios” registrou a prioridade de revisar a segurança. Os critérios técnicos abaixo seguem as quatro issues abertas no projeto atual.
+
+- main e develop em d144768. A assinatura obrigatória e a comparação de valor e moeda já receberam correções. O version.php ainda declara v1.1.1 estável com o mesmo número da base importada. Essa identificação não comprova homologação das alterações.
+- fix/secure-webhook-transaction-binding em 57f9bba. Oito commits adicionais, oito arquivos alterados. A versão v1.1.2-dev.1 é alfa, build 2026091801. A declaração de suporte cobre a série 5.2 a partir de 5.2.2.
+- Verificação local de sintaxe com php -l em 307 arquivos rastreados, incluindo vendor, sem erros no PHP 8.3.36 e 8.5.12. git diff --check origin/main passou. O fluxo php-lint do GitHub verifica sintaxe em PHP 8.3 fora de vendor. PHPUnit no Moodle, Behat e pagamentos de teste não haviam sido executados nessa etapa.
+
+## Achados da auditoria inicial
+
+1. Em classes/local/payment_processor.php, process_merchant_order interrompe o laço no primeiro is_handled(). apply_enrolment_decision também devolve handled para pending. Um pedido com tentativa pendente seguida de aprovada pode terminar essa execução sem examinar a aprovação. Cenário reproduzido e corrigido para os estados descritos acima. O impacto no fluxo completo depende de outras notificações e da conciliação.
+2. A branch consulta a API e usa external_reference e a instância para localizar a compra. tests/webhook_binding_test.php cobre dois pedidos abertos com uma notificação, referência desconhecida, outra instância, processamento adiado e merchant order. O primeiro cenário é sequencial. Testar também dois processos concorrentes e duplicatas.
+3. A migração em db/upgrade.php acrescenta enrolid anulável à auditoria. Verificar eventos antigos sem instância antes de atualizar. Se faltar contexto confiável, registrar para conciliação sem escolher um comprador por aproximação.
+4. settings.php usa ARS por padrão. Para a homologação brasileira, selecionar BRL explicitamente e verificar o valor na preferência, no pagamento e na transação local. Preservar a configuração de instalações existentes.
+
+## Sequência de entrega
+
+| Ordem | Trabalho | Evidência para avançar |
+|---|---|---|
+| 1 | Preparar Moodle 5.2.2 com PHP 8.3, banco isolado e PHPUnit. Rodar a suíte atual antes de corrigir o caso de múltiplas tentativas. | Registrar versão, commit e resultados. Incluir teste de regressão e automatizar a suíte no GitHub Actions. |
+| 2 | [SEC-01](https://github.com/profandersonrodrigues/moodle-enrol_mercadopagocpro/issues/1) e [SEC-02](https://github.com/profandersonrodrigues/moodle-enrol_mercadopagocpro/issues/2) | Dois compradores no mesmo curso e em cursos distintos, eventos duplicados e fora de ordem. Apenas a compra correta libera acesso uma vez. Assinatura obrigatória ausente, inválida ou não verificável, moeda ausente ou errada e um centavo a menos não liberam acesso. Revisar SDK e arredondamento nas demais moedas. |
+| 3 | [COMPAT-01](https://github.com/profandersonrodrigues/moodle-enrol_mercadopagocpro/issues/3) em Moodle 5.3 com PHP 8.3 | Instalação limpa e atualização de 2026091800 com dados de teste. Validar auditoria, permissões, privacidade, cron, tarefas adiadas e restauração do banco e código. Ampliar supported apenas após aprovação. |
+| 4 | [UX-01](https://github.com/profandersonrodrigues/moodle-enrol_mercadopagocpro/issues/4) | Testar aluno novo e recorrente no celular e desktop, login Google com retorno ao curso, status do pedido e acesso. Uma comunicação por evento, sem duplicar mensagens nativas. Separar pagamento aprovado com falha de matrícula de acesso confirmado. Testar reenvio, recusa, expiração e estorno. |
+| 5 | Ensaio de ponta a ponta e publicação | Usar contas de teste do Mercado Pago, webhook assinado, navegador fechado após compra, conciliação, reembolso e falha temporária da API. Conferir matrícula e mensagens. Registrar evidências sem credenciais ou dados pessoais. |
+
+Abrir PR de correções para develop com os resultados. Manter a experiência do aluno em PR separado. Para promover a main, revisar versão, changelog, documentação em português, licença e atribuições. Gerar ZIP com pasta mercadopagocpro, testar reinstalação em ambiente limpo e ensaiar reversão com cópia consistente de código e banco. Monitorar pagamentos aprovados sem acesso e eventos adiados após a liberação.
