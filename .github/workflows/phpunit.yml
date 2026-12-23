@@ -53,3 +53,30 @@ jobs:
       - name: Run plugin tests
         working-directory: moodle
         run: vendor/bin/phpunit --testsuite enrol_mercadopagocpro_testsuite
+      - name: Fetch plugin schema 2026091800
+        uses: actions/checkout@v4
+        with:
+          repository: profandersonrodrigues/moodle-enrol_mercadopagocpro
+          ref: d144768fc1caa1c40cb7b41c9ba22d7cde8f162b
+          path: legacy
+          persist-credentials: false
+      - name: Upgrade populated Moodle and run concurrent payments
+        run: |
+          set -euo pipefail
+          export MP_TEST_ROOT="$PWD/moodle"
+          mkdir upgrade-data
+          sed -i -e "s/'mdl_'/'mpit_'/" -e 's@/../data@/../upgrade-data@' \
+            -e '/^require_once/i $CFG->noemailever = true;' moodle/config.php
+          target=moodle/public/enrol/mercadopagocpro
+          mv "$target" candidate
+          mv legacy "$target"
+          php moodle/admin/cli/install_database.php --agree-license \
+            --adminpass="$(openssl rand -hex 20)Aa1!" --adminemail=admin@example.invalid \
+            --fullname=Integration --shortname=IT
+          php plugin/.github/integration.php seed
+          mv "$target" legacy
+          mv candidate "$target"
+          php moodle/admin/cli/upgrade.php --non-interactive
+          php moodle/admin/cli/upgrade.php --non-interactive
+          php plugin/.github/integration.php verify
+          php plugin/.github/integration.php parallel

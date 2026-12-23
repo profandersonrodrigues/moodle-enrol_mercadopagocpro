@@ -16,7 +16,29 @@ Para reproduzir em ambiente descartável, seguir .github/workflows/phpunit.yml. 
 vendor/bin/phpunit --testsuite enrol_mercadopagocpro_testsuite --fail-on-warning --fail-on-phpunit-deprecation
 ```
 
-Pendentes de homologação independente: concorrência entre processos, atualização com dados antigos, Moodle 5.3, Behat e integração com contas de teste do Mercado Pago. Nenhum pagamento real foi processado.
+## Concorrência e atualização com dados existentes
+
+**Resultado local — 30 de 30 pares aprovados.** Dez rodadas por cenário em Moodle 5.2.2, PHP 8.3 e PostgreSQL 16. Cada par usou dois processos PHP CLI independentes, com conexões próprias e PIDs distintos. Uma barreira na resposta simulada do SDK exige que ambos cheguem à consulta antes de liberar os pagamentos. As chamadas passam pelo manipulador de webhooks com assinatura obrigatória.
+
+| Cenário por rodada | Resultado verificado |
+|---|---|
+| Dois compradores no mesmo curso | Duas matrículas ativas, uma por comprador, com os respectivos pagamentos |
+| Dois compradores em cursos distintos | Duas matrículas ativas, cada uma na instância correta |
+| Dois eventos do mesmo pagamento, criação e atualização | Uma única matrícula ativa, com duas notificações processadas |
+
+Cada evento foi conferido na auditoria por identificador de requisição, assinatura válida, transação, instância, processamento e ausência de nova tentativa. Os eventos de criação e atualização têm ações diferentes para exercitar o processamento simultâneo sem depender da deduplicação do cache. Os testes não medem capacidade de carga, entrega de mensagens ou tráfego HTTP externo.
+
+### Migração de 2026091800 para 2026091801
+
+1. Instalamos o commit d144768 em uma cópia descartável com prefixo mpit_, envio de e-mail desativado e dados sintéticos em BRL.
+2. Registramos uma compra aprovada, outra em aberto e três linhas de auditoria. Salvamos os registros anteriores à atualização.
+3. Executamos admin/cli/upgrade.php com a versão candidata. A segunda execução informou que nenhuma atualização era necessária.
+4. A comparação integral dos campos anteriores preservou duas transações, três notificações, uma matrícula e uma atribuição de papel. A nova coluna enrolid ficou nula nas três notificações antigas.
+5. Ao reprocessar uma notificação com txnid, o pagamento confirmado concedeu acesso ao comprador correto. A notificação sem txnid e sem instância não chamou a API nem concedeu matrícula. Casos sem vínculo exigem conciliação.
+
+A reprodução automatizada está em .github/integration.php e .github/workflows/phpunit.yml. O GitHub Actions executa uma rodada dos três cenários após a migração. O ensaio local repetiu a etapa parallel dez vezes com novas compras.
+
+Continuam pendentes Moodle 5.3, restauração de backup, Behat e integração com contas de teste do Mercado Pago. Nenhum pagamento real foi processado.
 
 ## Ponto de partida antes da homologação
 
