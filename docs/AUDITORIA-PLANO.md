@@ -38,7 +38,19 @@ Cada evento foi conferido na auditoria por identificador de requisição, assina
 
 A reprodução automatizada está em .github/integration.php e .github/workflows/phpunit.yml. O GitHub Actions executa uma rodada dos três cenários após a migração. O ensaio local repetiu a etapa parallel dez vezes com novas compras.
 
-Continuam pendentes Moodle 5.3, restauração de backup, Behat e integração com contas de teste do Mercado Pago. Nenhum pagamento real foi processado.
+## Moodle 5.3.2 e restauração do banco
+
+A configuração testada usa PHP 8.3.36 e PostgreSQL 17.12. O instalador do Moodle 5.3.2 recusou o PostgreSQL 16.16 por exigir a versão 17 ou superior. O ambiente 5.2.2 original permaneceu no PostgreSQL 16.
+
+- Geramos um backup lógico com pg_dump em formato personalizado das tabelas mpit_ do site isolado. Restauramos com pg_restore em bancos novos no PostgreSQL 16 e 17. As 493 tabelas coincidiram em contagem e resumo do conteúdo ordenado, e as 492 sequências mantiveram seus valores e indicadores de uso.
+- Usamos cópias de filedir e configurações separadas. Na restauração com o código 5.2.2 e na atualização do banco restaurado para 5.3.2, os conjuntos de 52 transações, 63 notificações e 52 matrículas tiveram o mesmo resumo SHA-256. Consultamos cada vínculo de pagamento e cada acesso ativo pelo Moodle.
+- Na instalação limpa do PHPUnit em 5.3.2, passaram 83 testes e 265 asserções, incluindo privacidade. Na atualização do site, o verificador de esquema aprovou o banco e os três pares de processos independentes passaram novamente.
+- Executamos diretamente as quatro tarefas agendadas registradas e habilitadas. A tarefa de reprocessamento liquidou uma notificação simulada e matriculou o comprador. Conferimos que o aluno não tinha permissões de configuração, gestão, conciliação ou consulta do relatório de transações. A execução não comprova a periodicidade do cron externo.
+- A versão candidata declara suporte às séries 5.2 e 5.3, com mínimo 5.2.2. Os testes usaram 5.2.2 e 5.3.2. A classificação permanece alfa.
+
+O fluxo automatizado usa PostgreSQL 17 para as duas versões. O script .github/verify-restore.sh é exclusivo para a base pequena e descartável da integração. Cria um banco novo e falha se o destino existir. A comparação integral em memória não é um procedimento de backup para produção. O ensaio local também cobriu a passagem do PostgreSQL 16 para o 17.
+
+Continuam pendentes Behat, cron externo, validação de envio de comunicações e integração com contas de teste do Mercado Pago. Nenhum pagamento real foi processado.
 
 ## Ponto de partida antes da homologação
 

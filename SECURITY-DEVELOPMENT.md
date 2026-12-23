@@ -19,7 +19,7 @@ Esta ramificacao e **experimental** e nao deve processar pagamentos reais.
 - Executar testes PHPUnit dentro de uma instalacao Moodle compativel.
 - Auditar resolucao de `external_reference` para notificacoes sem transacao local previamente associada.
 - Revisar particularidades de moedas com quantidades de casas decimais diferentes.
-- Testar SDK e APIs no Moodle 5.3 / PHP 8.3; atualizar `supported` somente apos homologacao.
+- Validar o SDK com contas de teste do Mercado Pago. Moodle 5.3.2 / PHP 8.3 passou na homologacao com API simulada (docs/AUDITORIA-PLANO.md).
 - Testar concorrencia, idempotencia, reembolsos e reconciliacao.
 - Configurar webhooks assinados e uma conta Mercado Pago de teste; nao incluir credenciais no repositorio.
 - Revisar licenca GPL-3.0-or-later e preservar atribuicoes do autor original.

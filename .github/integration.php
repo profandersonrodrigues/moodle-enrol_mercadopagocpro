@@ -91,7 +91,47 @@ if ($argv[1] === 'seed') {
 }
 
 check_it($version === 2026091801 && $hasfield, 'Upgrade missing');
+if ($argv[1] === 'restored') {
+    check_it($CFG->dbname === 'mp_restore', 'Expected a separate restored database');
+    $transactions = $DB->get_records(transaction::TABLE, [], 'id');
+    $logs = $DB->get_records($logtable, [], 'id');
+    check_it(count($transactions) > 0 && count($logs) >= count($transactions), 'Missing restored purchases');
+    foreach ($transactions as $txn) {
+        check_it($txn->enrolmentstate === status::ENROLMENT_ACTIVE && $txn->status === status::APPROVED &&
+            transaction::get_by_payment_id($txn->paymentid)->id == $txn->id &&
+            is_enrolled(context_course::instance($txn->courseid), $txn->userid, '', true),
+            "Restored payment or access missing for transaction $txn->id");
+    }
+    $records = [$transactions, $logs, $DB->get_records('user_enrolments', [], 'id')];
+    echo 'PASS restored ' . count($transactions) . ' payments, ' . count($logs) . ' webhooks, ' .
+        count($records[2]) . ' enrolments: ' . hash('sha256', json_encode($records, JSON_THROW_ON_ERROR)) . PHP_EOL;
+    exit;
+}
 [$instances, $before] = json_decode(file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
+if ($argv[1] === 'tasks') {
+    check_it($CFG->dbname === 'mp_restore' && enrol_is_enabled('mercadopagocpro'), 'Expected restored plugin');
+    $txn = purchase($instances[0]);
+    $context = context_course::instance($txn->courseid);
+    $paymentid = 2000000 + $txn->id;
+    $logid = $DB->insert_record($logtable, ['type' => 'payment', 'dataid' => $paymentid,
+        'enrolid' => $txn->enrolid, 'signaturestatus' => 'valid', 'nextretry' => time(), 'timecreated' => time()]);
+    $http->push_payment(['id' => $paymentid, 'currency_id' => 'BRL', 'external_reference' => $txn->externalreference]);
+    foreach (['retry_webhooks', 'reconcile_payments', 'process_expirations', 'cleanup_records'] as $name) {
+        $task = \core\task\manager::get_scheduled_task('\\enrol_mercadopagocpro\\task\\' . $name);
+        check_it($task && !$task->get_disabled(), "Inactive task $name");
+        $task->execute();
+    }
+    $log = $DB->get_record($logtable, ['id' => $logid], '*', MUST_EXIST);
+    check_it($log->processed && $log->txnid == $txn->id && count($http->requests) === 1 &&
+        is_enrolled($context, $txn->userid, '', true), 'Deferred enrolment failed');
+    foreach (['config', 'manage', 'reconcile', 'viewtransactions'] as $permission) {
+        $capability = 'enrol/mercadopagocpro:' . $permission;
+        check_it(get_capability_info($capability) && !has_capability($capability, $context, $txn->userid),
+            "Unexpected student permission $capability");
+    }
+    echo "PASS four tasks, deferred enrolment, student permissions\n";
+    exit;
+}
 if ($argv[1] === 'verify') {
     check_it($before === snapshot(), 'Data changed during upgrade');
     echo 'PASS preserved ' . json_encode(array_map('count', $before)) . PHP_EOL;
