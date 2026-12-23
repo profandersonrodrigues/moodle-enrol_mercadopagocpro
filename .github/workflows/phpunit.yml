@@ -1,0 +1,54 @@
+name: Moodle PHPUnit
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  payments:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci_only
+          POSTGRES_DB: moodle
+        ports:
+          - 55439:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: plugin
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: moodle/moodle
+          ref: v5.2.2
+          path: moodle
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pgsql, intl, gd, zip, soap, sodium, mbstring, curl, xml, exif
+          ini-values: max_input_vars=5000, memory_limit=512M
+          coverage: none
+      - name: Prepare isolated Moodle
+        run: |
+          mkdir data phpunit
+          echo ci_only > dbpass
+          cp plugin/.github/moodle-config.php.dist moodle/config.php
+          rsync -a --exclude='.git' plugin/ moodle/public/enrol/mercadopagocpro/
+          cd moodle
+          composer install --no-interaction --prefer-dist
+          php public/admin/tool/phpunit/cli/init.php
+      - name: Run plugin tests
+        working-directory: moodle
+        run: vendor/bin/phpunit --testsuite enrol_mercadopagocpro_testsuite
