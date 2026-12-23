@@ -54,9 +54,10 @@ final class webhook_binding_test extends \advanced_testcase {
      * @param string $dataid
      * @param \stdClass $instance
      * @param string $type
+     * @param array $event Additional event fields.
      * @return array
      */
-    private function notify(string $dataid, \stdClass $instance, string $type = 'payment'): array {
+    private function notify(string $dataid, \stdClass $instance, string $type = 'payment', array $event = []): array {
         $requestid = 'req-binding-' . $dataid;
         $query = ['enrolid' => $instance->id];
         if ($type === 'payment') {
@@ -72,7 +73,7 @@ final class webhook_binding_test extends \advanced_testcase {
                 'x-request-id' => $requestid,
                 'x-signature' => $this->build_signature($dataid, $requestid, 'TEST-WEBHOOK-SECRET'),
             ],
-            json_encode(['type' => $type, 'data' => ['id' => $dataid]]),
+            json_encode(['type' => $type, 'data' => ['id' => $dataid]] + $event),
             '10.0.0.71'
         );
     }
@@ -209,5 +210,49 @@ final class webhook_binding_test extends \advanced_testcase {
         ]);
         $this->assertSame(200, $this->notify('99887766', $instance, 'merchant_order')['status']);
         $this->assertFalse(is_enrolled(\context_course::instance($course->id), $buyer, '', true));
+    }
+
+    /** The same payment can change status twice within the webhook cache lifetime. */
+    public function test_checkout_approval_and_fast_refund(): void {
+        global $DB;
+        $this->setup_plugin();
+        $component = 'enrol_mercadopagocpro';
+        foreach (['environment' => 'test', 'testaccesstoken' => 'TEST-MOCK', 'testpublickey' => 'TEST-MOCK-KEY',
+                'testwebhooksecret' => 'TEST-WEBHOOK-SECRET', 'requiresignature' => 1,
+                'reversalaction' => instance_settings::REVERSAL_SUSPEND] as $key => $value) {
+            set_config($key, $value, $component);
+        }
+        [$course, $instance] = $this->create_course_with_instance(['currency' => 'BRL', 'enrolperiod' => 30 * DAYSECS]);
+        $buyer = $this->getDataGenerator()->create_user();
+        $this->setUser($buyer);
+        $this->mpclient->push_preference('PREF-BRL');
+        $order = (new local\checkout_service())->start($instance, $buyer);
+        $txn = $order['transaction'];
+        $this->assertSame('PREF-BRL', $txn->preferenceid);
+        $this->assertSame($txn->externalreference, $this->mpclient->last_payload()['external_reference']);
+        $this->assertStringContainsString('enrolid=' . $instance->id, $this->mpclient->last_payload()['notification_url']);
+        $this->setUser(null);
+        $context = \context_course::instance($course->id);
+        $this->assertFalse(is_enrolled($context, $buyer, '', true));
+        foreach (['pending', 'approved', 'refunded'] as $index => $state) {
+            $this->mpclient->push_payment(['id' => 123456789, 'currency_id' => 'BRL', 'live_mode' => false,
+                'external_reference' => $txn->externalreference, 'status' => $state]);
+            $event = ['id' => 901 + $index, 'action' => $index ? 'payment.updated' : 'payment.created'];
+            $this->assertSame(200, $this->notify('123456789', $instance, 'payment', $event)['status']);
+            $this->assertSame($state, transaction::get($txn->id)->status);
+            $this->assertSame($state === 'approved', is_enrolled($context, $buyer, '', true));
+            if ($state === 'approved') {
+                $ue = $DB->get_record('user_enrolments', ['userid' => $buyer->id, 'enrolid' => $instance->id], '*', MUST_EXIST);
+                $this->assertEquals(30 * DAYSECS, $ue->timeend - $ue->timestart);
+                $this->notify('123456789', $instance, 'payment', $event);
+                $this->assertCount(3, $this->mpclient->requests, 'A repeated event should not query the payment twice');
+            }
+        }
+        $this->assertSame(status::ENROLMENT_SUSPENDED, transaction::get($txn->id)->enrolmentstate);
+        foreach (['payment_approved', 'payment_reversed'] as $type) {
+            $messages = $this->messagesink->get_messages_by_component_and_type($component, $type);
+            $this->assertCount(1, $messages);
+            $this->assertEquals($buyer->id, reset($messages)->useridto);
+        }
     }
 }

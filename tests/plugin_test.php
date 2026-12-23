@@ -292,6 +292,20 @@ final class plugin_test extends \advanced_testcase
         $this->assertEquals(ENROL_USER_SUSPENDED, $ue->status);
     }
 
+    /** Notify the student once at the start of the expiry window. */
+    public function test_expiry_notification_for_student(): void {
+        $this->setup_plugin();
+        [, $instance] = $this->create_course_with_instance(['expirynotify' => 2, 'expirythreshold' => 7 * DAYSECS]);
+        $student = $this->getDataGenerator()->create_user();
+        $plugin = enrol_get_plugin('mercadopagocpro');
+        $plugin->set_config('expirynotifyhour', 0);
+        $plugin->enrol_user($instance, $student->id, $instance->roleid, time() - DAYSECS, time() + 6 * DAYSECS + 43200);
+        $plugin->send_expiry_notifications(new \null_progress_trace());
+        $plugin->send_expiry_notifications(new \null_progress_trace());
+        $messages = $this->messagesink->get_messages_by_component_and_type('enrol_mercadopagocpro', 'expiry_notification');
+        $this->assertCount(1, array_filter($messages, static fn($message) => $message->useridto == $student->id));
+    }
+
     /**
      * The welcome message columns follow the enrol_self convention.
      *

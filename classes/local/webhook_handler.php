@@ -153,6 +153,7 @@ class webhook_handler
             $this->update_log($logid, ['txnid' => (int)$transaction->id]);
         }
 
+        $notification['enrolid'] = (int)($instance->id ?? 0);
         if ($this->is_duplicate($notification)) {
             $this->finish_log($logid, 200, true, 'Duplicate notification ignored.');
             return ['status' => 200, 'body' => 'OK'];
@@ -398,12 +399,17 @@ class webhook_handler
      * @return bool
      */
     protected function is_duplicate(array $notification): bool {
-        if ($notification['dataid'] === '') {
+        // A payment can be approved and refunded in two consecutive payment.updated
+        // events. Without an event id, let the transaction lock handle re-delivery.
+        if ($notification['dataid'] === '' || empty($notification['notificationid'])) {
             return false;
         }
         try {
             $cache = \cache::make('enrol_mercadopagocpro', 'webhookdedupe');
-            $key = $notification['type'] . '_' . $notification['dataid'] . '_' . $notification['action'];
+            $key = hash('sha256', implode(':', [
+                $notification['enrolid'], $notification['type'], $notification['dataid'],
+                $notification['action'], $notification['notificationid'],
+            ]));
             if ($cache->get($key)) {
                 return true;
             }
