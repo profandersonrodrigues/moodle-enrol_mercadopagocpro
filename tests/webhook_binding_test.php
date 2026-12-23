@@ -214,6 +214,16 @@ final class webhook_binding_test extends \advanced_testcase {
 
     /** The same payment can change status twice within the webhook cache lifetime. */
     public function test_checkout_approval_and_fast_refund(): void {
+        $this->check_refund_sequence(false);
+    }
+
+    /** Checkout Pro also returned live_mode=true for the verified test seller. */
+    public function test_checkout_refund_with_live_flag(): void {
+        $this->check_refund_sequence(true);
+    }
+
+    /** Exercise signed status changes mixed with rejected legacy deliveries. */
+    private function check_refund_sequence(bool $livemode): void {
         global $DB;
         $this->setup_plugin();
         $component = 'enrol_mercadopagocpro';
@@ -235,7 +245,7 @@ final class webhook_binding_test extends \advanced_testcase {
         $context = \context_course::instance($course->id);
         $this->assertFalse(is_enrolled($context, $buyer, '', true));
         foreach (['pending', 'approved', 'refunded'] as $index => $state) {
-            $this->mpclient->push_payment(['id' => 123456789, 'currency_id' => 'BRL', 'live_mode' => false,
+            $this->mpclient->push_payment(['id' => 123456789, 'currency_id' => 'BRL', 'live_mode' => $livemode,
                 'external_reference' => $txn->externalreference, 'status' => $state]);
             $event = ['id' => 901 + $index, 'action' => $index ? 'payment.updated' : 'payment.created'];
             $this->assertSame(200, $this->notify('123456789', $instance, 'payment', $event)['status']);
@@ -246,6 +256,24 @@ final class webhook_binding_test extends \advanced_testcase {
                 $this->assertEquals(30 * DAYSECS, $ue->timeend - $ue->timestart);
                 $this->notify('123456789', $instance, 'payment', $event);
                 $this->assertCount(3, $this->mpclient->requests, 'A repeated event should not query the payment twice');
+                // Legacy IPNs can arrive alongside the signed webhook for the same checkout.
+                foreach (['payment', 'merchant_order'] as $topic) {
+                    $response = (new webhook_handler())->handle(
+                        ['enrolid' => $instance->id, 'topic' => $topic, 'id' => '123456789'],
+                        ['x-signature' => 'invalid'],
+                        json_encode(['topic' => $topic, 'resource' => '123456789']),
+                        '10.0.0.71'
+                    );
+                    $this->assertSame(401, $response['status']);
+                    $this->assertCount(3, $this->mpclient->requests);
+                    $this->assertTrue(is_enrolled($context, $buyer, '', true));
+                }
+            } else if ($state === 'refunded') {
+                $this->assertSame(200, $this->notify('123456789', $instance, 'payment', $event)['status']);
+                $this->assertCount(4, $this->mpclient->requests);
+                $this->assertEquals(ENROL_USER_SUSPENDED, $DB->get_field('user_enrolments', 'status',
+                    ['userid' => $buyer->id, 'enrolid' => $instance->id], MUST_EXIST));
+                $this->assertFalse(is_enrolled($context, $buyer, '', true));
             }
         }
         $this->assertSame(status::ENROLMENT_SUSPENDED, transaction::get($txn->id)->enrolmentstate);
