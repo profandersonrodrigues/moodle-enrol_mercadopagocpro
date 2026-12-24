@@ -41,6 +41,15 @@ final class access_test extends \advanced_testcase {
         $params = ['userid' => $student->id, 'enrolid' => $instance->id];
         $this->assertStringContainsString(userdate($now + 6 * DAYSECS), $block->get_content()->text);
         $this->assertStringNotContainsString('alert-warning', $block->get_content()->text);
+        $this->assertStringNotContainsString('mailto:', $block->get_content()->text);
+        set_config('refundemail', 'help@example.org?bcc=other@example.org', 'block_mpaccess');
+        $this->assertStringNotContainsString('mailto:', $block->get_content()->text);
+        set_config('refundemail', 'help@example.org', 'block_mpaccess');
+        $html = $block->get_content()->text;
+        $this->assertStringContainsString('mailto:help@example.org?subject=', $html);
+        $this->assertStringContainsString('course number ' . $course->id, rawurldecode($html));
+        $this->assertStringNotContainsString($student->email, $html);
+        $this->assertTrue(is_enrolled(\context_course::instance($course->id), $student, '', true));
         $DB->set_field('user_enrolments', 'timeend', $now + 4 * DAYSECS, $params);
         $this->assertStringContainsString('4 days', $block->get_content()->text);
         $DB->set_field('user_enrolments', 'timeend', $now + HOURSECS, $params);

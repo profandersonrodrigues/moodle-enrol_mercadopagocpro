@@ -22,6 +22,10 @@ class block_mpaccess extends block_base {
         $this->title = get_string('pluginname', 'block_mpaccess');
     }
 
+    public function has_config() {
+        return true;
+    }
+
     public function applicable_formats() {
         return ['course-view' => true, 'all' => false];
     }
@@ -57,6 +61,19 @@ class block_mpaccess extends block_base {
             $days = (int)ceil($remaining / DAYSECS);
             $label = get_string($days === 1 ? 'lastday' : 'daysleft', 'block_mpaccess', $days);
             $this->content->text .= html_writer::div($label, 'alert alert-warning mb-0');
+        }
+        // Compose locally. Never include account data, payment IDs or a cancellation action.
+        $email = trim((string)get_config('block_mpaccess', 'refundemail'));
+        if ($email !== '' && validate_email($email) && !preg_match('/[\s?#%,;<>]/', $email)) {
+            $subject = get_string('refundsubject', 'block_mpaccess');
+            $body = get_string('refundbody', 'block_mpaccess', (int)$courseid);
+            $href = 'mailto:' . $email . '?subject=' . rawurlencode($subject) . '&body=' . rawurlencode($body);
+            $this->content->text .= html_writer::div(
+                html_writer::tag('a', get_string('refundlink', 'block_mpaccess'), ['href' => $href]) .
+                html_writer::div(s($email), 'small text-break') .
+                html_writer::div(get_string('refundnotice', 'block_mpaccess'), 'small mt-1'),
+                'mt-3'
+            );
         }
         return $this->content;
     }

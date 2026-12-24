@@ -38,3 +38,11 @@ No instalador de plugins do Moodle, carregue primeiro o ZIP de inscrição e con
 Uma instalação nova do Moodle 5.3.2 com PostgreSQL 17 carregou os dois ZIPs, o SDK do Mercado Pago e a contagem de sete dias do bloco. A verificação do esquema passou e a segunda execução de atualização não encontrou pendências.
 
 O teste usou um evento de aprovação sintético e uma matrícula com seis dias e meio restantes. Um servidor SMTP restrito ao loopback, sem retransmissão, recebeu a confirmação e um lembrete para o mesmo aluno após duas execuções da rotina de vencimento. Foram conferidos destinatário, assuntos, período, link e contagem em português nas partes de texto e HTML. O teste não cobre autenticação SMTP do provedor externo, entrega em caixa pública, filtros de spam ou o estorno externo.
+
+## Suporte a pedidos de estorno no bloco 0.1.1
+
+Em Administração do site → Plugins → Blocos → Meu acesso ao curso, preencha **E-mail para pedidos de estorno** com um endereço institucional monitorado. A configuração vale para todos os cursos que usam o bloco. Deixe em branco para ocultar a opção.
+
+O aluno com matrícula ativa pode selecionar **Pedir ajuda com um estorno**. O aplicativo de e-mail abre um rascunho com o número do curso e um pedido de orientação. O endereço também fica visível para copiar. O aluno revisa e envia a mensagem. O Moodle não registra um chamado, não solicita a devolução à API e não altera a matrícula por causa desse contato. O link não inclui dados do cartão, identificador da transação ou e-mail do aluno.
+
+A equipe deve conferir o pedido no canal institucional, verificar a identidade do solicitante e localizar o pagamento antes de analisar a devolução. Nunca solicite senhas ou dados do cartão. A suspensão automática continua dependendo da confirmação do estorno pelo provedor e da ação configurada no método de matrícula. Mantenha um contato institucional fora do curso para quem já perdeu o acesso.
