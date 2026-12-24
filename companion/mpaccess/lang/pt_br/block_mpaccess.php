@@ -58,3 +58,22 @@ $string['privacy:note'] = 'Motivo do pedido ou resposta da equipe.';
 $string['privacy:stage'] = 'Etapa do atendimento.';
 $string['privacy:date'] = 'Data do registro.';
 $string['paymentlabel'] = 'Pagamento';
+$string['confirmrefunds'] = 'Verificar devoluções confirmadas em protocolos de estorno';
+$string['messageprovider:case_student'] = 'Atualizações dos meus pedidos de estorno';
+$string['messageprovider:case_team'] = 'Atualizações de estornos da equipe de atendimento';
+$string['casesubject'] = 'Estorno {$a->protocol} • {$a->stage}';
+$string['casebody'] = 'Protocolo {$a->protocol} • Atualização {$a->revision}
+
+{$a->stage}
+
+Esta mensagem informa o andamento do atendimento. O encerramento do pedido não comprova a devolução do pagamento.
+
+Entre no Moodle para consultar o histórico e as respostas.
+{$a->url}';
+$string['moneyreturned'] = 'Devolução confirmada pelo Mercado Pago';
+$string['moneybody'] = 'O Mercado Pago confirmou o estorno do pagamento associado ao protocolo {$a->protocol}. A data de crédito depende do meio de pagamento.
+
+Consulte o protocolo no Moodle.
+{$a->url}';
+$string['viewcase'] = 'Consultar protocolo';
+$string['noticefailed'] = 'Falha ao registrar a notificação de estorno.';

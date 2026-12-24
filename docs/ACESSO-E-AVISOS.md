@@ -63,6 +63,22 @@ A permissão `block/mpaccess:managerefunds` no contexto do curso é concedida po
 
 Cada mudança exige uma resposta visível ao aluno. O pedido começa em **Solicitação recebida** e passa a **Em análise**. A equipe pode indeferir ou encaminhar para processamento. Um pedido encaminhado pode voltar à análise ou ser encerrado. Indeferimento e encerramento são finais. A equipe não pode avaliar o próprio pedido.
 
-O histórico identifica as manifestações como estudante ou atendimento, com data e hora. O recurso não envia e-mails automáticos de atualização. Registra no Moodle o curso, estudante, referência interna da transação, sequência, situação, texto e horário. A API de privacidade do Moodle permite a exportação e exclusão por contexto do curso.
+O histórico identifica as manifestações como estudante ou atendimento, com data e hora. A partir da versão 0.3.0, o bloco agenda avisos por e-mail. Registra no Moodle o curso, estudante, referência interna da transação, sequência, situação, texto e horário. A API de privacidade do Moodle permite a exportação e exclusão por contexto do curso.
 
 O formulário organiza o atendimento. Ele não chama a API de devolução, não altera o pagamento e não suspende o acesso. O estado financeiro exibido corresponde à última atualização recebida pelo plugin de matrícula. Confira a devolução no provedor antes de comunicar a conclusão.
+
+## Avisos de protocolos no bloco 0.3.0
+
+Atualize o bloco, conclua a atualização em Administração do site → Notificações e mantenha o cron do Moodle em execução a cada minuto. Configure o SMTP de saída e confira as preferências de notificação. Os canais de e-mail para estudantes e atendimento estão habilitados por padrão e podem ser desativados nas preferências.
+
+A abertura e cada mudança de etapa geram uma tarefa por destinatário. O estudante recebe o link do próprio pedido. Os usuários com a permissão de atendimento no curso recebem o link de gestão, inclusive quem registrou a resposta. A permissão é conferida novamente na execução. Quem abriu o pedido recebe apenas a mensagem de estudante. O endereço de suporte opcional do bloco serve para o link de contato manual e não inscreve uma caixa na fila. Atribua a permissão a pelo menos um responsável ativo por curso.
+
+Os avisos incluem protocolo, número da atualização, etapa e link autenticado. O motivo e as respostas ficam no histórico. A abertura repetida do mesmo pedido não cria novo aviso. Retornar à etapa de análise constitui uma nova atualização.
+
+A tarefa de confirmação consulta a cada cinco minutos até 200 pedidos ainda sem aviso financeiro, inclusive anteriores à atualização. Somente o estado `refunded` na transação correspondente do mesmo comprador e curso permite enfileirar a confirmação. Encerramento, indeferimento e contestação não confirmam devolução. O bloco não consulta o provedor diretamente. A atualização depende do webhook ou da reconciliação pelo plugin de matrícula.
+
+A confirmação do protocolo é independente da notificação financeira geral do plugin de matrícula. Com ambos os canais ativos, um participante pode receber as duas comunicações. O indicador `refundqueued` registra o agendamento, sem comprovar entrega em caixa de entrada. Para investigar falhas, confira as tarefas agendadas e avulsas do Moodle, as preferências do destinatário e os registros do SMTP.
+
+### Verificação isolada
+
+Em dois protocolos fictícios, um indeferido e outro encerrado com devolução simulada, o SMTP local recebeu oito mensagens para cada perfil. As verificações cobriram assunto, link por perfil, versões texto e HTML, ausência do motivo e respostas e execução repetida da tarefa financeira. Esse ensaio não enviou mensagens externas nem processou um reembolso real.

@@ -83,10 +83,13 @@ final class requests {
                     throw new \moodle_exception('noteligible', 'block_mpaccess');
                 }
             }
+            $tx = $DB->start_delegated_transaction();
             $id = $DB->insert_record(self::TABLE, [
                 'courseid' => $courseid, 'txnid' => $txnid, 'userid' => $userid,
                 'revision' => $revision + 1, 'stage' => $stage, 'note' => $note, 'timecreated' => time(),
             ]);
+            task\case_notice::enqueue($id, $courseid, $userid);
+            $tx->allow_commit();
             return (int)($first->id ?? $id);
         } finally {
             $lock->release();

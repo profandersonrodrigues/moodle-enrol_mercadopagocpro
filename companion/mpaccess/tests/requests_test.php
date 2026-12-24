@@ -96,4 +96,62 @@ final class requests_test extends \advanced_testcase {
         $this->expectException(\moodle_exception::class);
         requests::submit($cid, $tid, 1, 'declined', 'Outdated', true);
     }
+
+    /** Each stage has its own private student and staff notification. */
+    public function test_case_mail_and_confirmed_refund(): void {
+        global $DB;
+        [$cid, $tid, $buyer] = $this->purchase();
+        $manager = $this->getDataGenerator()->create_user();
+        $this->getDataGenerator()->enrol_user($manager->id, $cid, 'manager');
+        $id = requests::submit($cid, $tid, 0, 'opened', 'PRIVATE-NOTE', false);
+        requests::submit($cid, $tid, 0, 'opened', 'Duplicate', false);
+        $this->setUser($manager);
+        foreach (['review', 'forwarded', 'review', 'forwarded', 'closed'] as $rev => $stage) {
+            requests::submit($cid, $tid, $rev + 1, $stage, 'PRIVATE-REPLY', true);
+        }
+        $job = new task\confirm_refunds();
+        $job->execute();
+        $this->assertEquals(0, $DB->get_field(requests::TABLE, 'refundqueued', ['id' => $id]));
+        $DB->set_field(transaction::TABLE, 'status', 'charged_back', ['id' => $tid]);
+        $job->execute();
+        $this->assertEquals(0, $DB->get_field(requests::TABLE, 'refundqueued', ['id' => $id]));
+        $DB->set_field(transaction::TABLE, 'status', 'refunded', ['id' => $tid]);
+        $job->execute();
+        $job->execute();
+        $this->assertEquals(1, $DB->get_field(requests::TABLE, 'refundqueued', ['id' => $id]));
+        foreach (\core\task\manager::get_adhoc_tasks(task\case_notice::class) as $notice) {
+            $notice->execute();
+        }
+        foreach (['case_student' => $buyer, 'case_team' => $manager] as $provider => $recipient) {
+            $messages = $this->messagesink->get_messages_by_component_and_type('block_mpaccess', $provider);
+            $messages = array_filter($messages, static fn($m) => $m->useridto == $recipient->id);
+            $this->assertCount(7, $messages);
+            $this->assertCount(1, array_filter($messages, static fn($m) => str_contains($m->subject, 'Refund confirmed')));
+            foreach ($messages as $message) {
+                $this->assertStringContainsString(requests::protocol($id), $message->subject);
+                $this->assertStringNotContainsString('PRIVATE-', $message->fullmessage);
+                $this->assertStringContainsString('staff=' . (int)($provider === 'case_team'), $message->fullmessage);
+            }
+        }
+    }
+
+    public function test_decline_and_staff_permission_removed_before_delivery(): void {
+        [$cid, $tid, $buyer] = $this->purchase();
+        $manager = $this->getDataGenerator()->create_user();
+        $this->getDataGenerator()->enrol_user($manager->id, $cid, 'manager');
+        requests::submit($cid, $tid, 0, 'opened', 'Private', false);
+        $this->setUser($manager);
+        requests::submit($cid, $tid, 1, 'review', 'Review', true);
+        requests::submit($cid, $tid, 2, 'declined', 'Declined', true);
+        $this->setAdminUser();
+        role_unassign_all(['userid' => $manager->id, 'contextid' => \context_course::instance($cid)->id]);
+        foreach (\core\task\manager::get_adhoc_tasks(task\case_notice::class) as $notice) {
+            $notice->execute();
+        }
+        $team = $this->messagesink->get_messages_by_component_and_type('block_mpaccess', 'case_team');
+        $this->assertEmpty(array_filter($team, static fn($m) => $m->useridto == $manager->id));
+        $mail = $this->messagesink->get_messages_by_component_and_type('block_mpaccess', 'case_student');
+        $this->assertCount(3, $mail);
+        $this->assertCount(1, array_filter($mail, static fn($m) => str_contains($m->subject, 'Declined')));
+    }
 }

@@ -25,5 +25,14 @@ function xmldb_block_mpaccess_upgrade($oldversion) {
         }
         upgrade_block_savepoint(true, 2026122401, 'mpaccess');
     }
+    if ($oldversion < 2026122402) {
+        $manager = $DB->get_manager();
+        $table = new xmldb_table('block_mpaccess_history');
+        $field = new xmldb_field('refundqueued', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, '0');
+        if (!$manager->field_exists($table, $field)) {
+            $manager->add_field($table, $field);
+        }
+        upgrade_block_savepoint(true, 2026122402, 'mpaccess');
+    }
     return true;
 }

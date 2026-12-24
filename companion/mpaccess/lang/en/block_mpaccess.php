@@ -58,3 +58,22 @@ $string['privacy:note'] = 'Reason or staff reply.';
 $string['privacy:stage'] = 'Case status.';
 $string['privacy:date'] = 'Entry date.';
 $string['paymentlabel'] = 'Payment';
+$string['confirmrefunds'] = 'Check for confirmed refunds on support cases';
+$string['messageprovider:case_student'] = 'Updates on my refund requests';
+$string['messageprovider:case_team'] = 'Refund updates for the support team';
+$string['casesubject'] = 'Refund case {$a->protocol} • {$a->stage}';
+$string['casebody'] = 'Case {$a->protocol} • Update {$a->revision}
+
+{$a->stage}
+
+This is a support update. Closing the case does not confirm a payment refund.
+
+Sign in to Moodle to read the history and replies.
+{$a->url}';
+$string['moneyreturned'] = 'Refund confirmed by Mercado Pago';
+$string['moneybody'] = 'Mercado Pago confirmed the refund for case {$a->protocol}. The credit date depends on the payment method.
+
+View the case in Moodle.
+{$a->url}';
+$string['viewcase'] = 'View case';
+$string['noticefailed'] = 'Failed to queue the refund notification.';
