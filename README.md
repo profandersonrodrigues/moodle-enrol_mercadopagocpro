@@ -157,3 +157,7 @@ It also carries a **course welcome message**, behaving exactly as in `enrol_self
 - [OpenAI. ChatGPT GPT-5.6 Sol](https://chat.openai.com)
 - [Microsoft. GitHub Copilot](https://github.com/features/copilot)
 - [Google. Gemini 3.1 pro](https://gemini.google.com/)
+
+## Course access and reminders
+
+See the [Portuguese installation guide for the optional course block and email notifications](docs/ACESSO-E-AVISOS.md).

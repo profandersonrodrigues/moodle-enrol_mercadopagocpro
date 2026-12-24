@@ -281,6 +281,9 @@ final class webhook_binding_test extends \advanced_testcase {
             $messages = $this->messagesink->get_messages_by_component_and_type($component, $type);
             $this->assertCount(1, $messages);
             $this->assertEquals($buyer->id, reset($messages)->useridto);
+            if ($type === 'payment_approved') {
+                $this->assertStringContainsString(userdate($ue->timeend, '', $buyer->timezone), reset($messages)->fullmessage);
+            }
         }
     }
 }

@@ -47,12 +47,16 @@ jobs:
           echo ci_only > dbpass
           cp plugin/.github/moodle-config.php.dist moodle/config.php
           rsync -a --exclude='.git' plugin/ moodle/public/enrol/mercadopagocpro/
+          cp -R plugin/companion/mpaccess moodle/public/blocks/
           cd moodle
           composer install --no-interaction --prefer-dist
           php public/admin/tool/phpunit/cli/init.php
       - name: Run plugin tests
         working-directory: moodle
-        run: vendor/bin/phpunit --testsuite enrol_mercadopagocpro_testsuite
+        run: |
+          vendor/bin/phpunit --testsuite enrol_mercadopagocpro_testsuite,block_mpaccess_testsuite
+          # The legacy schema fixture predates the optional block dependency.
+          mv public/blocks/mpaccess ../mpaccess52
       - name: Fetch plugin schema 2026091800
         uses: actions/checkout@v4
         with:
@@ -107,10 +111,12 @@ jobs:
           sed -e "s/'t_'/'t53_'/;s/'mpit_'/'mdl_'/" -e 's@/../phpunit@/../phpunit53@;s@/../restored-data@/../data53@' \
             moodle/config.php > moodle53/config.php
           export MP_TEST_ROOT="$PWD/moodle53"
+          cp -R plugin/companion/mpaccess moodle53/public/blocks/
           cd moodle53
           composer install --no-interaction --prefer-dist
           php public/admin/tool/phpunit/cli/init.php
-          vendor/bin/phpunit --testsuite enrol_mercadopagocpro_testsuite
+          vendor/bin/phpunit --testsuite enrol_mercadopagocpro_testsuite,block_mpaccess_testsuite
+          mv public/blocks/mpaccess ../mpaccess53
           sed -i "s@/../data53@/../restored-data@;s/'mdl_'/'mpit_'/" config.php
           php admin/cli/upgrade.php --non-interactive
           php ../plugin/.github/integration.php restored | tee ../access53
