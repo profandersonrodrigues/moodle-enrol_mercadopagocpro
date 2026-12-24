@@ -20,3 +20,21 @@ O plugin de matrícula envia as notificações mesmo quando o bloco opcional nã
 ## Verificação
 
 Confira o cron, o servidor de saída e as preferências de mensagens do aluno. O Moodle permite desativar o canal de e-mail. O teste automatizado captura a confirmação e o lembrete no PHPMailer sem entrega externa. Para verificar o SMTP, use uma caixa controlada de homologação com destinatários restritos. Não desative a proteção contra envios externos em uma cópia de dados reais.
+
+## Pacotes para homologação
+
+Para gerar os dois ZIPs e o arquivo de verificação a partir do commit atual, execute na raiz do repositório com Python 3 e Git instalados.
+
+```sh
+python3 .github/package.py .homologacao/packages
+cd .homologacao/packages
+shasum -a 256 -c SHA256SUMS
+```
+
+No instalador de plugins do Moodle, carregue primeiro o ZIP de inscrição e conclua a instalação. Depois carregue o ZIP do bloco opcional. Cada arquivo contém uma única pasta, respectivamente `mercadopagocpro` e `mpaccess`. Se o plugin de matrícula já estiver instalado com o mesmo número de versão, use o procedimento de atualização de código do site e limpe os caches. O ZIP gerado automaticamente pelo GitHub para o código-fonte inclui o repositório inteiro e não é um pacote instalável.
+
+### Evidências da versão de desenvolvimento 66190f4
+
+Uma instalação nova do Moodle 5.3.2 com PostgreSQL 17 carregou os dois ZIPs, o SDK do Mercado Pago e a contagem de sete dias do bloco. A verificação do esquema passou e a segunda execução de atualização não encontrou pendências.
+
+O teste usou um evento de aprovação sintético e uma matrícula com seis dias e meio restantes. Um servidor SMTP restrito ao loopback, sem retransmissão, recebeu a confirmação e um lembrete para o mesmo aluno após duas execuções da rotina de vencimento. Foram conferidos destinatário, assuntos, período, link e contagem em português nas partes de texto e HTML. O teste não cobre autenticação SMTP do provedor externo, entrega em caixa pública, filtros de spam ou o estorno externo.
