@@ -37,6 +37,11 @@ class block_mpaccess extends block_base {
         if ($courseid == SITEID || !isloggedin() || isguestuser() || !enrol_is_enabled('mercadopagocpro')) {
             return $this->content;
         }
+        $url = new moodle_url('/blocks/mpaccess/refunds.php', ['courseid' => $courseid]);
+        if (has_capability(\block_mpaccess\requests::CAP, context_course::instance($courseid))) {
+            $queue = new moodle_url($url, ['staff' => 1]);
+            $this->content->text = html_writer::link($queue, get_string('queue', 'block_mpaccess'));
+        }
         $now = time();
         $sql = "SELECT ue.id, ue.timestart, ue.timecreated, ue.timeend, e.expirythreshold, e.expirynotify
                   FROM {user_enrolments} ue
@@ -52,7 +57,7 @@ class block_mpaccess extends block_base {
         }
         $start = userdate($row->timestart ?: $row->timecreated);
         $end = $row->timeend ? userdate($row->timeend) : get_string('unlimited', 'block_mpaccess');
-        $this->content->text = html_writer::tag('dl',
+        $this->content->text .= html_writer::tag('dl',
             html_writer::tag('dt', get_string('start', 'block_mpaccess')) . html_writer::tag('dd', s($start)) .
             html_writer::tag('dt', get_string('end', 'block_mpaccess')) . html_writer::tag('dd', s($end)));
         $window = $row->expirynotify && $row->expirythreshold ? $row->expirythreshold : 7 * DAYSECS;
@@ -62,6 +67,8 @@ class block_mpaccess extends block_base {
             $label = get_string($days === 1 ? 'lastday' : 'daysleft', 'block_mpaccess', $days);
             $this->content->text .= html_writer::div($label, 'alert alert-warning mb-0');
         }
+        $this->content->text .= html_writer::div(html_writer::link($url, get_string('myrequests', 'block_mpaccess'),
+            ['class' => 'btn btn-outline-primary']), 'mt-3');
         // Compose locally. Never include account data, payment IDs or a cancellation action.
         $email = trim((string)get_config('block_mpaccess', 'refundemail'));
         if ($email !== '' && validate_email($email) && !preg_match('/[\s?#%,;<>]/', $email)) {

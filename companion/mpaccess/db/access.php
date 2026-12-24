@@ -17,6 +17,12 @@
 defined('MOODLE_INTERNAL') || die();
 
 $capabilities = [
+    'block/mpaccess:managerefunds' => [
+        'riskbitmask' => RISK_PERSONAL,
+        'captype' => 'write',
+        'contextlevel' => CONTEXT_COURSE,
+        'archetypes' => ['manager' => CAP_ALLOW],
+    ],
     'block/mpaccess:addinstance' => [
         'captype' => 'write',
         'contextlevel' => CONTEXT_BLOCK,

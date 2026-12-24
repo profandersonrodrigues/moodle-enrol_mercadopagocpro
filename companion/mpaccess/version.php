@@ -17,8 +17,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'block_mpaccess';
-$plugin->version = 2026122400;
+$plugin->version = 2026122401;
 $plugin->requires = 2026042002;
 $plugin->dependencies = ['enrol_mercadopagocpro' => 2026091801];
 $plugin->maturity = MATURITY_ALPHA;
-$plugin->release = '0.1.1';
+$plugin->release = '0.2.0';

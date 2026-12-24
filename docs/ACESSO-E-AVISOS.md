@@ -1,6 +1,6 @@
 # Meu acesso ao curso
 
-O plugin de matrícula envia as notificações mesmo quando o bloco opcional não está instalado. O bloco consulta o período de acesso registrado no Moodle e não armazena dados pessoais.
+O plugin de matrícula envia as notificações mesmo quando o bloco opcional não está instalado. O bloco consulta o período de acesso registrado no Moodle e mantém um histórico próprio para solicitações de estorno a partir da versão 0.2.0.
 
 ## Instalação no Moodle 5.2.2 e 5.3.2
 
@@ -46,3 +46,23 @@ Em Administração do site → Plugins → Blocos → Meu acesso ao curso, preen
 O aluno com matrícula ativa pode selecionar **Pedir ajuda com um estorno**. O aplicativo de e-mail abre um rascunho com o número do curso e um pedido de orientação. O endereço também fica visível para copiar. O aluno revisa e envia a mensagem. O Moodle não registra um chamado, não solicita a devolução à API e não altera a matrícula por causa desse contato. O link não inclui dados do cartão, identificador da transação ou e-mail do aluno.
 
 A equipe deve conferir o pedido no canal institucional, verificar a identidade do solicitante e localizar o pagamento antes de analisar a devolução. Nunca solicite senhas ou dados do cartão. A suspensão automática continua dependendo da confirmação do estorno pelo provedor e da ação configurada no método de matrícula. Mantenha um contato institucional fora do curso para quem já perdeu o acesso.
+
+## Formulário de estorno no bloco 0.2.0
+
+Atualize o bloco em `public/blocks/mpaccess` e conclua a atualização em Administração do site → Notificações. O Moodle cria a tabela de histórico. O formulário funciona independentemente do e-mail de suporte opcional.
+
+### Estudante
+
+1. No bloco, escolha **Solicitar ou acompanhar estorno**. Selecione o pagamento pela data, valor e número interno. Somente pagamentos aprovados com identificador do provedor podem iniciar um pedido.
+2. Descreva o motivo em até 1.000 caracteres, evitando documentos, dados bancários e credenciais. Confirme o envio e guarde o protocolo MP e o link do histórico. Reenviar o formulário do mesmo pagamento recupera o protocolo existente.
+3. Volte à página para ler as respostas e conferir o estado do pagamento. Mesmo com a matrícula suspensa, é possível entrar com a mesma conta pelo link salvo. Se precisar recuperar o link, acesse `/blocks/mpaccess/refunds.php?courseid=ID` no Moodle substituindo ID pelo número do curso. É necessário manter a conta Moodle ativa.
+
+### Equipe
+
+A permissão `block/mpaccess:managerefunds` no contexto do curso é concedida por padrão ao papel de gerente. Restrinja a atribuição à equipe responsável. Acesse **Atender solicitações de estorno** no bloco. Quem também possui permissão para consultar transações pode abrir o relatório do comprador a partir do protocolo.
+
+Cada mudança exige uma resposta visível ao aluno. O pedido começa em **Solicitação recebida** e passa a **Em análise**. A equipe pode indeferir ou encaminhar para processamento. Um pedido encaminhado pode voltar à análise ou ser encerrado. Indeferimento e encerramento são finais. A equipe não pode avaliar o próprio pedido.
+
+O histórico identifica as manifestações como estudante ou atendimento, com data e hora. O recurso não envia e-mails automáticos de atualização. Registra no Moodle o curso, estudante, referência interna da transação, sequência, situação, texto e horário. A API de privacidade do Moodle permite a exportação e exclusão por contexto do curso.
+
+O formulário organiza o atendimento. Ele não chama a API de devolução, não altera o pagamento e não suspende o acesso. O estado financeiro exibido corresponde à última atualização recebida pelo plugin de matrícula. Confira a devolução no provedor antes de comunicar a conclusão.
