@@ -54,9 +54,9 @@ trait helper_trait
     protected ?mock_http_client $mpclient = null;
 
     /**
-     * @var bool Whether message redirection has already been started in this test.
+     * @var \core\test\phpunit\message_sink|null Captured Moodle notifications.
      */
-    protected bool $messagesredirected = false;
+    protected ?\core\test\phpunit\message_sink $messagesink = null;
 
     /**
      * Enable the plugin and point the SDK at the mock HTTP client.
@@ -102,10 +102,7 @@ trait helper_trait
         set_config('currency', 'ARS', 'enrol_mercadopagocpro');
 
         // Keep notifications out of the real message tables during tests.
-        if (!$this->messagesredirected) {
-            $this->redirectMessages();
-            $this->messagesredirected = true;
-        }
+        $this->messagesink ??= $this->redirectMessages();
 
         sdk::register();
         $this->mpclient = new mock_http_client();

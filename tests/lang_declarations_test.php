@@ -33,8 +33,8 @@ namespace enrol_mercadopagocpro;
  * @copyright 2026 Julio Tentor & Associates <https://juliotentor.com>
  * @author    Julio Tentor <jtentor@juliotentor.com>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @coversNothing
  */
+#[\PHPUnit\Framework\Attributes\CoversNothing]
 final class lang_declarations_test extends \advanced_testcase
 {
     /** @var string The component these declarations belong to. */

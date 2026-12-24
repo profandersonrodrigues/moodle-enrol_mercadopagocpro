@@ -1,0 +1,126 @@
+name: Moodle PHPUnit
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  payments:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci_only
+          POSTGRES_DB: moodle
+        ports:
+          - 55439:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: plugin
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: moodle/moodle
+          ref: v5.2.2
+          path: moodle
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pgsql, intl, gd, zip, soap, sodium, mbstring, curl, xml, exif
+          ini-values: max_input_vars=5000, memory_limit=512M
+          coverage: none
+      - name: Prepare isolated Moodle
+        run: |
+          sudo locale-gen en_AU.UTF-8
+          mkdir data phpunit
+          echo ci_only > dbpass
+          cp plugin/.github/moodle-config.php.dist moodle/config.php
+          rsync -a --exclude='.git' plugin/ moodle/public/enrol/mercadopagocpro/
+          cp -R plugin/companion/mpaccess moodle/public/blocks/
+          cd moodle
+          composer install --no-interaction --prefer-dist
+          php public/admin/tool/phpunit/cli/init.php
+      - name: Run plugin tests
+        working-directory: moodle
+        run: |
+          vendor/bin/phpunit --testsuite enrol_mercadopagocpro_testsuite,block_mpaccess_testsuite
+          # The legacy schema fixture predates the optional block dependency.
+          mv public/blocks/mpaccess ../mpaccess52
+      - name: Fetch plugin schema 2026091800
+        uses: actions/checkout@v4
+        with:
+          repository: profandersonrodrigues/moodle-enrol_mercadopagocpro
+          ref: d144768fc1caa1c40cb7b41c9ba22d7cde8f162b
+          path: legacy
+          persist-credentials: false
+      - name: Upgrade populated Moodle and run concurrent payments
+        run: |
+          set -euo pipefail
+          export MP_TEST_ROOT="$PWD/moodle"
+          mkdir upgrade-data
+          sed -i -e "s/'mdl_'/'mpit_'/" -e 's@/../data@/../upgrade-data@' \
+            -e '/^require_once/i $CFG->noemailever = true;' moodle/config.php
+          target=moodle/public/enrol/mercadopagocpro
+          mv "$target" candidate
+          mv legacy "$target"
+          php moodle/admin/cli/install_database.php --agree-license \
+            --adminpass="$(openssl rand -hex 20)Aa1!" --adminemail=admin@example.invalid \
+            --fullname=Integration --shortname=IT
+          php plugin/.github/integration.php seed
+          mv "$target" legacy
+          mv candidate "$target"
+          php moodle/admin/cli/upgrade.php --non-interactive
+          php moodle/admin/cli/upgrade.php --non-interactive
+          php plugin/.github/integration.php verify
+          php plugin/.github/integration.php parallel
+      - name: Restore into a new PostgreSQL database and compare all tables and sequences
+        env:
+          DB_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          docker exec -i -w /tmp "$DB_CONTAINER" bash -c \
+            'export PGHOST=127.0.0.1 PGPORT=5432 PGUSER=postgres PGDATABASE=moodle PGPASSWORD="$POSTGRES_PASSWORD"; bash -s' \
+            < plugin/.github/verify-restore.sh
+          mkdir restored-data
+          cp -R upgrade-data/filedir restored-data/
+          cp upgrade-data/before.json restored-data/
+          sed -i "s/'moodle'/'mp_restore'/;s@/upgrade-data@/restored-data@" moodle/config.php
+          MP_TEST_ROOT="$PWD/moodle" php plugin/.github/integration.php restored | tee access52
+          grep -q '^PASS restored' access52
+      - uses: actions/checkout@v4
+        with:
+          repository: moodle/moodle
+          ref: v5.3.2
+          path: moodle53
+          persist-credentials: false
+      - name: Fresh Moodle 5.3.2 PHPUnit and upgrade of restored site
+        run: |
+          set -euo pipefail
+          mkdir phpunit53 data53
+          cp -R moodle/public/enrol/mercadopagocpro moodle53/public/enrol/
+          sed -e "s/'t_'/'t53_'/;s/'mpit_'/'mdl_'/" -e 's@/../phpunit@/../phpunit53@;s@/../restored-data@/../data53@' \
+            moodle/config.php > moodle53/config.php
+          export MP_TEST_ROOT="$PWD/moodle53"
+          cp -R plugin/companion/mpaccess moodle53/public/blocks/
+          cd moodle53
+          composer install --no-interaction --prefer-dist
+          php public/admin/tool/phpunit/cli/init.php
+          vendor/bin/phpunit --testsuite enrol_mercadopagocpro_testsuite,block_mpaccess_testsuite
+          mv public/blocks/mpaccess ../mpaccess53
+          sed -i "s@/../data53@/../restored-data@;s/'mdl_'/'mpit_'/" config.php
+          php admin/cli/upgrade.php --non-interactive
+          php ../plugin/.github/integration.php restored | tee ../access53
+          cmp ../access52 ../access53
+          php ../plugin/.github/integration.php parallel
+          php ../plugin/.github/integration.php tasks
+          php admin/cli/check_database_schema.php

@@ -1,0 +1,17 @@
+<?php
+unset($CFG);
+global $CFG;
+$CFG = new stdClass();
+$CFG->dbtype = 'pgsql';
+$CFG->dblibrary = 'native';
+$CFG->dbhost = '127.0.0.1';
+$CFG->dbname = 'moodle';
+$CFG->dbuser = 'postgres';
+$CFG->dbpass = trim(file_get_contents(__DIR__.'/../dbpass'));
+$CFG->prefix = 'mdl_';
+$CFG->dboptions = ['dbport'=>55439];
+$CFG->wwwroot = 'http://localhost:8089';
+$CFG->dataroot = realpath(__DIR__.'/../data');
+$CFG->phpunit_dataroot = realpath(__DIR__.'/../phpunit');
+$CFG->phpunit_prefix = 't_';
+require_once(__DIR__.'/lib/setup.php');

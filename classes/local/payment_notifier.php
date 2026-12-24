@@ -93,7 +93,27 @@ class payment_notifier
             'date' => userdate($transaction->timemodified),
         ];
 
-        $this->send_to_user($event, $user, $course, $a);
+        // Webhooks and cron may run in a different language from the buyer.
+        $previous = force_current_language($user->lang);
+        try {
+            $a->access = '';
+            if ($event === self::EVENT_APPROVED) {
+                $ue = $DB->get_record('user_enrolments', ['enrolid' => $instance->id, 'userid' => $user->id]);
+                if ($ue && $ue->status == ENROL_USER_ACTIVE) {
+                    $period = (object)[
+                        'start' => userdate($ue->timestart ?: $ue->timecreated, '', $user->timezone),
+                        'end' => $ue->timeend ? userdate($ue->timeend, '', $user->timezone)
+                            : get_string('accessunlimited', 'enrol_mercadopagocpro'),
+                    ];
+                    $a->access = get_string('accessperiod', 'enrol_mercadopagocpro', $period);
+                }
+            }
+            $buyerdata = clone $a;
+            $buyerdata->amount = $this->format_amount($transaction);
+            $this->send_to_user($event, $user, $course, $buyerdata);
+        } finally {
+            force_current_language($previous);
+        }
 
         if (in_array($event, self::STAFF_EVENTS, true)) {
             $this->send_to_staff($event, $context, $course, $user, $a);

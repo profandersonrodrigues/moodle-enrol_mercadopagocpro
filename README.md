@@ -10,7 +10,7 @@ Checkout Pro** and be enrolled automatically once the payment is credited.
 - **Component:** `enrol_mercadopagocpro`
 - **Directory:** `enrol/mercadopagocpro`
 - **Main class:** `enrol_mercadopagocpro_plugin`
-- **Requires:** Moodle 5.2.2 (`2026042002.00`) or a later release of the 5.2 branch, PHP 8.3+
+- **Requires:** Moodle 5.2.2 (`2026042002.00`) or later in the 5.2 and 5.3 branches, PHP 8.3+
 - **Default currency:** ARS (BRL, CLP, COP, MXN, PEN and UYU are also selectable)
 - **Licence:** GPL v3 or later
 
@@ -61,7 +61,7 @@ Several Mercado Pago enrolment plugins already exist for Moodle, and this one ow
 - [`enrol_mercadopagoar`](https://github.com/jpgiecco/moodle-enrol_mercadopagoar), a variant of the above adapted to Argentina using Bricks.
 - [`enrol_mercadopago`](https://github.com/harregoces/moodle-enrol_mercadopago) and [a fork of it](https://github.com/equicomv2/moodle-enrol_mercadopago), covering several countries.
 
-`enrol_mercadopagocpro` is a separate component rather than a fork. What it adds is a current codebase written against Moodle 5.2 and the official `mercadopago/dx-php` SDK, documented architecture, and an automated test suite (67 PHPUnit tests) that runs against a real site.
+`enrol_mercadopagocpro` is a separate component rather than a fork. What it adds is a current codebase written against Moodle 5.2 and the official `mercadopago/dx-php` SDK, documented architecture, and an automated test suite (85 PHPUnit tests) that runs against a real site.
 
 I want to acknowledge all of them: they pushed me to develop this plugin, first for my own needs and then for anyone else who needs it. — Julio Tentor, `jtentor@juliotentor.com`
 
@@ -157,3 +157,7 @@ It also carries a **course welcome message**, behaving exactly as in `enrol_self
 - [OpenAI. ChatGPT GPT-5.6 Sol](https://chat.openai.com)
 - [Microsoft. GitHub Copilot](https://github.com/features/copilot)
 - [Google. Gemini 3.1 pro](https://gemini.google.com/)
+
+## Course access and reminders
+
+See the [Portuguese installation guide for the optional course block and email notifications](docs/ACESSO-E-AVISOS.md).

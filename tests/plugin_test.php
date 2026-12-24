@@ -32,8 +32,8 @@ require_once($CFG->dirroot . '/enrol/mercadopagocpro/tests/helper_trait.php');
  * @copyright 2026 Julio Tentor & Associates <https://juliotentor.com>
  * @author    Julio Tentor <jtentor@juliotentor.com>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers    \enrol_mercadopagocpro_plugin
  */
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_mercadopagocpro_plugin::class)]
 final class plugin_test extends \advanced_testcase
 {
     use helper_trait;
@@ -290,6 +290,49 @@ final class plugin_test extends \advanced_testcase
 
         $ue = $DB->get_record('user_enrolments', ['enrolid' => $instance->id, 'userid' => $user->id]);
         $this->assertEquals(ENROL_USER_SUSPENDED, $ue->status);
+    }
+
+    /** Capture the Moodle email output without connecting to an SMTP server. */
+    public function test_access_email_delivery(): void {
+        global $CFG;
+        $this->preventResetByRollback();
+        $this->setup_plugin();
+        $this->messagesink->close();
+        $sink = $this->redirectEmails();
+        $CFG->noemailever = false;
+        [, $instance] = $this->create_course_with_instance(['expirynotify' => 2, 'expirythreshold' => 7 * DAYSECS]);
+        $student = $this->getDataGenerator()->create_user();
+        $plugin = enrol_get_plugin('mercadopagocpro');
+        $plugin->set_config('expirynotifyhour', 0);
+        $end = time() + 6 * DAYSECS + 43200;
+        $plugin->enrol_user($instance, $student->id, $instance->roleid, time() - DAYSECS, $end);
+        $sink->clear();
+        $txn = transaction::create($instance, $student, instance_settings::from_instance($instance));
+        $txn->status = 'approved';
+        (new local\payment_notifier())->send('approved', $instance, $txn);
+        $plugin->send_expiry_notifications(new \null_progress_trace());
+        $plugin->send_expiry_notifications(new \null_progress_trace());
+        $mail = array_values(array_filter($sink->get_messages(), static fn($m) => $m->to === $student->email));
+        $this->assertCount(2, $mail);
+        $this->assertStringContainsString('Payment approved', $mail[0]->subject);
+        $this->assertStringContainsString('expiry', $mail[1]->subject);
+        $sink->close();
+    }
+
+    /** Notify the student once at the start of the expiry window. */
+    public function test_expiry_notification_for_student(): void {
+        $this->setup_plugin();
+        [, $instance] = $this->create_course_with_instance(['expirynotify' => 2, 'expirythreshold' => 7 * DAYSECS]);
+        $student = $this->getDataGenerator()->create_user();
+        $plugin = enrol_get_plugin('mercadopagocpro');
+        $plugin->set_config('expirynotifyhour', 0);
+        $plugin->enrol_user($instance, $student->id, $instance->roleid, time() - DAYSECS, time() + 6 * DAYSECS + 43200);
+        $plugin->send_expiry_notifications(new \null_progress_trace());
+        $plugin->send_expiry_notifications(new \null_progress_trace());
+        $messages = $this->messagesink->get_messages_by_component_and_type('enrol_mercadopagocpro', 'expiry_notification');
+        $studentmessages = array_filter($messages, static fn($message) => $message->useridto == $student->id);
+        $this->assertCount(1, $studentmessages);
+        $this->assertStringContainsString('Access ends in 7 days.', reset($studentmessages)->fullmessage);
     }
 
     /**

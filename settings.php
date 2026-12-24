@@ -460,6 +460,16 @@ if ($ADMIN->fulltree) {
 
     $settings->add(
         new admin_setting_configselect(
+            'enrol_mercadopagocpro/expirynotifyhour',
+            get_string('expirynotifyhour', 'core_enrol'),
+            '',
+            6,
+            range(0, 23)
+        )
+    );
+
+    $settings->add(
+        new admin_setting_configselect(
             'enrol_mercadopagocpro/expiredaction',
             get_string('expiredaction', 'enrol_mercadopagocpro'),
             get_string('expiredaction_desc', 'enrol_mercadopagocpro'),

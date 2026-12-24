@@ -1184,4 +1184,21 @@ class enrol_mercadopagocpro_plugin extends enrol_plugin
         }
         return $actions;
     }
+
+    /** Include the remaining days in the standard Moodle expiry reminder. */
+    protected function get_expiry_message_body(
+        stdClass $user,
+        stdClass $ue,
+        string $name,
+        stdClass $enroller,
+        context $context
+    ): string {
+        $body = parent::get_expiry_message_body($user, $ue, $name, $enroller, $context);
+        $days = (int)ceil(($ue->timeend - time()) / DAYSECS);
+        if ($days <= 0) {
+            return $body;
+        }
+        $label = get_string($days === 1 ? 'accesslastday' : 'accessdaysleft', 'enrol_mercadopagocpro', $days);
+        return $body . "\n\n" . $label;
+    }
 }

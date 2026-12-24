@@ -183,6 +183,8 @@ $string['message_payment_approved_body'] = 'Hi {$a->fullname},
 
 Your payment of {$a->amount} for "{$a->coursename}" was approved and you are now enrolled.
 
+{$a->access}
+
 Go to the course: {$a->courseurl}
 
 Mercado Pago payment id: {$a->paymentid}';
@@ -371,3 +373,8 @@ $string['webhookratelimit_desc'] = 'Maximum notifications accepted per minute pe
 $string['webhooksecret'] = 'Webhook secret signature';
 $string['webhooksecret_desc'] = 'The secret signature shown next to your webhook configuration in <em>Your integrations</em>. Without it, incoming notifications cannot be verified.';
 $string['webhookurl_desc'] = 'Configure this URL as the webhook endpoint of your Mercado Pago application: <code>{$a}</code>';
+
+$string['accessperiod'] = 'Access starts on {$a->start}. End of access: {$a->end}.';
+$string['accessunlimited'] = 'no expiry date';
+$string['accesslastday'] = 'Access ends within 24 hours.';
+$string['accessdaysleft'] = 'Access ends in {$a} days.';

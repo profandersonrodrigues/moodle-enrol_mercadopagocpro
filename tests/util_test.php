@@ -25,8 +25,8 @@ use enrol_mercadopagocpro\local\util;
  * @copyright 2026 Julio Tentor & Associates <https://juliotentor.com>
  * @author    Julio Tentor <jtentor@juliotentor.com>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers    \enrol_mercadopagocpro\local\util
  */
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_mercadopagocpro\local\util::class)]
 final class util_test extends \advanced_testcase
 {
     /**
