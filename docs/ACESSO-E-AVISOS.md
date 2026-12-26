@@ -82,3 +82,11 @@ A confirmação do protocolo é independente da notificação financeira geral d
 ### Verificação isolada
 
 Em dois protocolos fictícios, um indeferido e outro encerrado com devolução simulada, o SMTP local recebeu oito mensagens para cada perfil. As verificações cobriram assunto, link por perfil, versões texto e HTML, ausência do motivo e respostas e execução repetida da tarefa financeira. Esse ensaio não enviou mensagens externas nem processou um reembolso real.
+
+## Papel Responsável por estornos
+
+Para delegar o atendimento sem conceder acesso administrativo, crie um papel no Moodle em Administração do site → Usuários → Permissões → Definir papéis. Escolha um papel sem arquétipo, nome **Responsável por estornos**, nome curto `mprefundsupport` e apenas o contexto de curso. Permita somente `block/mpaccess:managerefunds`. O papel é uma configuração local do site e não é criado automaticamente pelo ZIP.
+
+Em Participantes, inscreva a conta autorizada no curso com esse papel. Para uma pessoa que já participa, confira também os outros papéis e permissões herdadas. O novo papel não revoga permissões preexistentes. A pessoa poderá ler os pedidos do curso, registrar respostas e receber os respectivos avisos. A equipe financeira continua responsável pela conferência da devolução.
+
+Para validar, abra o bloco com uma conta de teste inscrita manualmente e confirme que ela atende o curso atribuído, sem acesso à fila de outro curso. Verifique também que o papel isolado não permite configuração do site, atribuição de papéis, consulta de transações, reconciliação, gerenciamento ou remoção de matrículas pelo Mercado Pago. Na homologação, envie notificações somente a destinos controlados.
