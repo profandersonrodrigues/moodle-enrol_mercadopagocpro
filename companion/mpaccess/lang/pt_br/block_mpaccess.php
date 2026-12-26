@@ -77,3 +77,4 @@ Consulte o protocolo no Moodle.
 {$a->url}';
 $string['viewcase'] = 'Consultar protocolo';
 $string['noticefailed'] = 'Falha ao registrar a notificação de estorno.';
+$string['backtolist'] = 'Voltar à lista de pagamentos';

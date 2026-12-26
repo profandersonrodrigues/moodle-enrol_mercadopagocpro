@@ -4,6 +4,13 @@ All notable changes to `enrol_mercadopagocpro` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.2-rc.2] - 2026-12-26
+
+- Include Brazilian Portuguese for all enrolment strings and check both catalogues in CI.
+- Prevent horizontal scrolling on the mobile payment result and add block drawer guidance to the approval email.
+- Update optional block 0.3.1-rc.2 with explicit refund actions, a single page title, clearer back navigation and accessible field guidance.
+- Build 2026122601 for both components. No database schema or payment processing changes. See [RC2](docs/RC2.md).
+
 ## [1.1.2-rc.1] - 2026-12-26
 
 - Prepare the enrolment plugin and optional block 0.3.1-rc.1 as Moodle release candidates, both with build 2026122600.

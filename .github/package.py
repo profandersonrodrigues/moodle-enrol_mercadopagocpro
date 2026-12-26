@@ -10,8 +10,8 @@ out = pathlib.Path(sys.argv[1])
 out.mkdir(parents=True, exist_ok=True)
 files = subprocess.check_output(['git', 'ls-tree', '-r', '--name-only', 'HEAD']).decode().splitlines()
 checks = []
-for component, version, prefix in [('enrol_mercadopagocpro', '1.1.2-rc.1', ''),
-                                   ('block_mpaccess', '0.3.1-rc.1', 'companion/mpaccess/')]:
+for component, version, prefix in [('enrol_mercadopagocpro', '1.1.2-rc.2', ''),
+                                   ('block_mpaccess', '0.3.1-rc.2', 'companion/mpaccess/')]:
     root = component.split('_', 1)[1]
     target = out / f'{component}-{version}.zip'
     with zipfile.ZipFile(target, 'w') as archive:

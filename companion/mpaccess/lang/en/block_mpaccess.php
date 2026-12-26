@@ -77,3 +77,4 @@ View the case in Moodle.
 {$a->url}';
 $string['viewcase'] = 'View case';
 $string['noticefailed'] = 'Failed to queue the refund notification.';
+$string['backtolist'] = 'Back to the payment list';

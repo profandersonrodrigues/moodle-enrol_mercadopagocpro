@@ -75,7 +75,6 @@ if ($txnid) {
     $entries = requests::history($courseid, $txnid, $staff);
 }
 echo $OUTPUT->header();
-echo $OUTPUT->heading($title);
 echo html_writer::div($str('explain'), 'alert alert-info');
 $payment = static function ($row) {
     return get_string('paymentlabel', 'block_mpaccess') . ' · ' . userdate($row->timecreated) . ' · ' . $row->currency . ' ' . format_float($row->amount, 2) .
@@ -90,14 +89,21 @@ if (!$txnid) {
     }
     foreach ($rows as $row) {
         $link = new moodle_url($url, ['txn' => $row->id]);
-        $label = $row->stage ? requests::protocol($row->protocol) . ' · ' . $str($row->stage) : $str('startrequest');
-        echo html_writer::div(html_writer::link($link, s($payment($row))) .
-            html_writer::div($label, 'fw-bold'), 'border-bottom py-3');
+        $action = $str($row->stage ? 'viewcase' : 'startrequest');
+        $summary = html_writer::div(s($payment($row)));
+        if ($row->stage) {
+            $summary .= html_writer::div(requests::protocol($row->protocol) . ' · ' . $str($row->stage), 'fw-bold');
+        }
+        $button = html_writer::link($link, $action, [
+            'class' => 'btn btn-outline-primary mt-2',
+            'aria-label' => $action . ' — ' . $str('paymentlabel') . ' #' . $row->id,
+        ]);
+        echo html_writer::div($summary . $button, 'border-bottom py-3');
     }
     echo $OUTPUT->paging_bar($count, $page, 20, $url);
 } else {
-    echo html_writer::link($url, $title);
-    echo $OUTPUT->heading(s($payment($txn)), 3);
+    echo html_writer::link($url, $str('backtolist'));
+    echo $OUTPUT->heading(s($payment($txn)), 2);
     if ($staff && has_capability('enrol/mercadopagocpro:viewtransactions', $context)) {
         $report = new moodle_url('/enrol/mercadopagocpro/transactions.php',
             ['courseid' => $courseid, 'userid' => $txn->userid]);
@@ -106,7 +112,7 @@ if (!$txnid) {
     $first = reset($entries);
     $last = end($entries);
     if ($first) {
-        echo $OUTPUT->heading($str('protocol') . ' ' . requests::protocol($first->id), 3);
+        echo $OUTPUT->heading($str('protocol') . ' ' . requests::protocol($first->id), 2);
         echo html_writer::div($str('bookmark'), 'mb-3');
         foreach ($entries as $entry) {
             $actor = $str($entry->revision == 1 ? 'student' : 'team');
@@ -129,8 +135,8 @@ if (!$txnid) {
         }
         echo html_writer::div(html_writer::label($str($staff ? 'reply' : 'reason'), 'requestnote'), 'mt-3');
         echo html_writer::tag('textarea', '', ['name' => 'note', 'id' => 'requestnote', 'rows' => 4,
-            'class' => 'form-control', 'maxlength' => 1000, 'required' => 'required']);
-        echo html_writer::div($str('safe'), 'form-text mb-3');
+            'class' => 'form-control', 'aria-describedby' => 'requesthelp', 'maxlength' => 1000, 'required' => 'required']);
+        echo html_writer::div($str('safe'), 'form-text mb-3', ['id' => 'requesthelp']);
         echo html_writer::tag('button', $str($staff ? 'update' : 'startrequest'), ['type' => 'submit', 'class' => 'btn btn-primary']);
         echo html_writer::end_tag('form');
     }

@@ -187,6 +187,8 @@ Your payment of {$a->amount} for "{$a->coursename}" was approved and you are now
 
 Go to the course: {$a->courseurl}
 
+If the course offers the access block, open the block drawer to check your access period or request a refund. On a phone, look for the drawer button on the right.
+
 Mercado Pago payment id: {$a->paymentid}';
 $string['message_payment_approved_subject'] = 'Payment approved: {$a->coursename}';
 $string['message_payment_failed_body'] = 'Hi {$a->fullname},

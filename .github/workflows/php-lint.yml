@@ -21,6 +21,8 @@ jobs:
       - name: Validate first-party PHP files
         run: |
           find . -type f -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
+      - name: Check Brazilian Portuguese catalogues
+        run: php .github/check-language.php
       - name: Verify installable Moodle archives
         run: |
           python3 .github/package.py "$RUNNER_TEMP/packages"
