@@ -18,7 +18,7 @@
 
 Os caminhos partem da raiz do código do Moodle 5 nas instalações testadas. Se você já estiver na pasta pública, comece em `enrol/` ou `blocks/`. Use o ZIP individual do componente. O arquivo de código-fonte do GitHub contém o repositório inteiro. O bloco requer a matrícula a partir do build `2026091801`. Para reproduzir esta edição, instale o par RC2.
 
-Baixe os dois ZIPs e os respectivos arquivos terminados em `.zip.sha256` dos rascunhos disponibilizados pelo mantenedor. No macOS, abra o terminal nessa pasta e execute os comandos abaixo. No Linux, pode usar `sha256sum` em lugar de `shasum -a 256`.
+Consulte as distribuições de [matrícula](https://github.com/profandersonrodrigues/moodle-enrol_mercadopagocpro/releases) e [bloco](https://github.com/profandersonrodrigues/moodle-block_mpaccess/releases). Enquanto a RC2 estiver em rascunho, os arquivos são restritos aos mantenedores. Baixe os dois ZIPs e os respectivos arquivos terminados em `.zip.sha256` dos rascunhos disponibilizados pelo mantenedor. No macOS, abra o terminal nessa pasta e execute os comandos abaixo. No Linux, pode usar `sha256sum` em lugar de `shasum -a 256`.
 
 ```sh
 shasum -a 256 -c enrol_mercadopagocpro-1.1.2-rc.2.zip.sha256

@@ -25,7 +25,7 @@ Confira o cron, o servidor de saída e as preferências de mensagens do aluno. O
 
 ## Pacotes para homologação
 
-Para gerar os dois ZIPs e o arquivo de verificação a partir do commit atual, execute na raiz do repositório com Python 3 e Git instalados.
+O [bloco](https://github.com/profandersonrodrigues/moodle-block_mpaccess) e a [matrícula](https://github.com/profandersonrodrigues/moodle-enrol_mercadopagocpro) têm repositórios próprios. Com Python 3 e Git, execute em cada repositório para gerar o respectivo ZIP e a soma SHA-256.
 
 ```sh
 python3 .github/package.py .homologacao/packages

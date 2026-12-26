@@ -14,13 +14,12 @@ function placeholders(string $text): array {
     return $matches[0];
 }
 
-foreach (['enrol_mercadopagocpro' => '', 'block_mpaccess' => 'companion/mpaccess/'] as $component => $path) {
-    $en = catalogue(__DIR__ . "/../{$path}lang/en/{$component}.php");
-    $pt = catalogue(__DIR__ . "/../{$path}lang/pt_br/{$component}.php");
-    foreach ($en as $key => $source) {
-        if (trim($pt[$key] ?? '') === '' || placeholders($source) !== placeholders($pt[$key])) {
-            throw new RuntimeException("Missing translation or incorrect placeholders in {$component}/{$key}");
-        }
+$component = 'enrol_mercadopagocpro';
+$en = catalogue(__DIR__ . "/../lang/en/{$component}.php");
+$pt = catalogue(__DIR__ . "/../lang/pt_br/{$component}.php");
+foreach ($en as $key => $source) {
+    if (trim($pt[$key] ?? '') === '' || placeholders($source) !== placeholders($pt[$key])) {
+        throw new RuntimeException("Missing translation or incorrect placeholders in {$component}/{$key}");
     }
-    echo $component . ' pt_br OK (' . count($en) . ')' . PHP_EOL;
 }
+echo $component . ' pt_br OK (' . count($en) . ')' . PHP_EOL;

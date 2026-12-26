@@ -30,6 +30,12 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
+          repository: profandersonrodrigues/moodle-block_mpaccess
+          ref: daacfb853137f132cc756a32b9646faac00be5f2
+          path: block
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
           repository: moodle/moodle
           ref: v5.2.2
           path: moodle
@@ -47,7 +53,7 @@ jobs:
           echo ci_only > dbpass
           cp plugin/.github/moodle-config.php.dist moodle/config.php
           rsync -a --exclude='.git' plugin/ moodle/public/enrol/mercadopagocpro/
-          cp -R plugin/companion/mpaccess moodle/public/blocks/
+          rsync -a --exclude='.git*' block/ moodle/public/blocks/mpaccess/
           cd moodle
           composer install --no-interaction --prefer-dist
           php public/admin/tool/phpunit/cli/init.php
@@ -111,7 +117,7 @@ jobs:
           sed -e "s/'t_'/'t53_'/;s/'mpit_'/'mdl_'/" -e 's@/../phpunit@/../phpunit53@;s@/../restored-data@/../data53@' \
             moodle/config.php > moodle53/config.php
           export MP_TEST_ROOT="$PWD/moodle53"
-          cp -R plugin/companion/mpaccess moodle53/public/blocks/
+          rsync -a --exclude='.git*' block/ moodle53/public/blocks/mpaccess/
           cd moodle53
           composer install --no-interaction --prefer-dist
           php public/admin/tool/phpunit/cli/init.php

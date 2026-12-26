@@ -12,7 +12,7 @@ O bloco é opcional e mantém a dependência mínima do plugin de matrícula no 
 ## Instalar ou atualizar
 
 1. Use um Moodle isolado 5.2.2 ou 5.3.2. Faça backup consistente do banco, código e moodledata. Restrinja as saídas de e-mail aos endereços de teste.
-2. Confira os ZIPs com os respectivos arquivos SHA-256. Para gerar ambos a partir do commit da RC2, execute `python3 .github/package.py dist` e `(cd dist && shasum -a 256 -c SHA256SUMS)`.
+2. Confira os ZIPs com os respectivos arquivos SHA-256. Para gerar os pacotes separadamente, abra o repositório da matrícula e o [repositório do bloco](https://github.com/profandersonrodrigues/moodle-block_mpaccess). Em cada um, execute `python3 .github/package.py dist` e `(cd dist && shasum -a 256 -c SHA256SUMS)`.
 3. Em manutenção, substitua primeiro a pasta da matrícula pelo conteúdo do ZIP correspondente. Conclua a atualização em Administração do site → Notificações. Repita para o bloco. Não desinstale os componentes para atualizar. Confira se cada pasta contém diretamente o arquivo `version.php`.
 4. Limpe os caches, confira os dois builds, o cron e as [permissões por curso](ACESSO-E-AVISOS.md). Confira as transações e o histórico de protocolos existentes. Saia da manutenção para testar.
 5. Se precisar reverter, restaure juntos o código, o banco e o moodledata do backup. Evite instalar um build menor sobre um maior.

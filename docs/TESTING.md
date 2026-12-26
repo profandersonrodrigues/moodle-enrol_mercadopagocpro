@@ -4,7 +4,7 @@
 
 ### PHPUnit
 
-Use an isolated Moodle checkout with a dedicated PHPUnit database prefix and data directory. Copy the source components including their tests to `public/enrol/mercadopagocpro` and `public/blocks/mpaccess` as in the CI workflow. Installable ZIPs omit tests. From the Moodle root:
+Use an isolated Moodle checkout with a dedicated PHPUnit database prefix and data directory. Check out [the independent block](https://github.com/profandersonrodrigues/moodle-block_mpaccess/tree/daacfb853137f132cc756a32b9646faac00be5f2) separately. Copy the source components including their tests to `public/enrol/mercadopagocpro` and `public/blocks/mpaccess` as in the CI workflow. Installable ZIPs omit tests. From the Moodle root:
 
 ```bash
 php admin/tool/phpunit/cli/init.php

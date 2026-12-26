@@ -18,7 +18,7 @@ Checkout Pro** and be enrolled automatically once the payment is credited.
 
 ## Release candidates
 
-Checkout Pro 1.1.2-rc.2 and Meu acesso ao curso 0.3.1-rc.2 are for staging. See the [RC2 installation and verification checklist](docs/RC2.md). The optional `block_mpaccess` displays paid access dates and handles refund support requests. Closing a request does not transfer funds. Provider-side test refunds and the resulting enrolment suspension still need end-to-end verification. See the [checkout results](docs/HOMOLOGACAO-CHECKOUT.md) and [block setup guide](docs/ACESSO-E-AVISOS.md) in Portuguese.
+Checkout Pro 1.1.2-rc.2 and Meu acesso ao curso 0.3.1-rc.2 are for staging. See the [RC2 installation and verification checklist](docs/RC2.md). The optional [block_mpaccess](https://github.com/profandersonrodrigues/moodle-block_mpaccess) displays paid access dates and handles refund support requests. Closing a request does not transfer funds. Provider-side test refunds and the resulting enrolment suspension still need end-to-end verification. See the [checkout results](docs/HOMOLOGACAO-CHECKOUT.md) and [block setup guide](docs/ACESSO-E-AVISOS.md) in Portuguese.
 
 ## How it works
 
@@ -89,7 +89,7 @@ Specifically, these tools were employed as technical assistants for the architec
 
 ## Installation
 
-Use the component ZIPs from the same build. To build from a Git checkout, run `python3 .github/package.py dist` and verify with `(cd dist && shasum -a 256 -c SHA256SUMS)`. Back up the database, code and Moodle data before upgrading.
+This repository distributes the enrolment plugin. The [optional block](https://github.com/profandersonrodrigues/moodle-block_mpaccess) has its own source, tests and [releases](https://github.com/profandersonrodrigues/moodle-block_mpaccess/releases). To build each ZIP, in the respective repository run `python3 .github/package.py dist` and verify with `(cd dist && shasum -a 256 -c SHA256SUMS)`. Back up the database, code and Moodle data before upgrading.
 
 1. Extract the enrolment ZIP under `public/enrol/` so the manifest is `public/enrol/mercadopagocpro/version.php`. Keep the repository and GitHub source archives outside the web root.
 2. Visit **Site administration ▸ Notifications** and complete the upgrade.
