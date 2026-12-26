@@ -4,7 +4,11 @@ All notable changes to `enrol_mercadopagocpro` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.1.2-rc.1] - 2026-12-26
+
+- Prepare the enrolment plugin and optional block 0.3.1-rc.1 as Moodle release candidates, both with build 2026122600.
+- Keep the existing schema and block dependency. No change to payment processing or refund handling since the alpha builds.
+- Add [upgrade and verification instructions](docs/RC1.md). External refund testing is still pending.
 
 ### 1.1.2-dev.1 and optional block 0.3.0 (alpha)
 

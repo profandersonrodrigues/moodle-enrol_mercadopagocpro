@@ -10,8 +10,8 @@ out = pathlib.Path(sys.argv[1])
 out.mkdir(parents=True, exist_ok=True)
 files = subprocess.check_output(['git', 'ls-tree', '-r', '--name-only', 'HEAD']).decode().splitlines()
 checks = []
-for component, version, prefix in [('enrol_mercadopagocpro', '1.1.2-dev.1', ''),
-                                   ('block_mpaccess', '0.3.0', 'companion/mpaccess/')]:
+for component, version, prefix in [('enrol_mercadopagocpro', '1.1.2-rc.1', ''),
+                                   ('block_mpaccess', '0.3.1-rc.1', 'companion/mpaccess/')]:
     root = component.split('_', 1)[1]
     target = out / f'{component}-{version}.zip'
     with zipfile.ZipFile(target, 'w') as archive:
@@ -49,6 +49,8 @@ for component, version, prefix in [('enrol_mercadopagocpro', '1.1.2-dev.1', ''),
         fields = dict(re.findall(r"\$plugin->(component|release)\s*=\s*'([^']+)'\s*;", manifest))
         if fields.get('component') != component or fields.get('release', '').lstrip('v') != version:
             raise ValueError(f'Incorrect component or release in {target}')
+        if not re.search(r'\$plugin->maturity\s*=\s*MATURITY_RC\s*;', manifest):
+            raise ValueError(f'Expected release candidate maturity in {target}')
         required = {'LICENSE', 'version.php', 'db/install.xml', f'lang/en/{component}.php'}
         if prefix:
             required.update({'block_mpaccess.php', 'refunds.php', 'db/tasks.php', 'db/messages.php'})

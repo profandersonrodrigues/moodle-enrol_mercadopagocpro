@@ -14,9 +14,9 @@ Checkout Pro** and be enrolled automatically once the payment is credited.
 - **Default currency:** ARS (BRL, CLP, COP, MXN, PEN and UYU are also selectable)
 - **Licence:** GPL v3 or later
 
-## Development build
+## Release candidates
 
-Both components are alpha builds. The optional `block_mpaccess` displays paid access dates and handles refund support requests. Closing a request does not transfer funds. Provider-side test refunds and the resulting enrolment suspension still need end-to-end verification. See the [checkout results](docs/HOMOLOGACAO-CHECKOUT.md) and [block setup guide](docs/ACESSO-E-AVISOS.md) in Portuguese.
+Checkout Pro 1.1.2-rc.1 and Meu acesso ao curso 0.3.1-rc.1 are for staging. See the [RC1 installation and verification checklist](docs/RC1.md). The optional `block_mpaccess` displays paid access dates and handles refund support requests. Closing a request does not transfer funds. Provider-side test refunds and the resulting enrolment suspension still need end-to-end verification. See the [checkout results](docs/HOMOLOGACAO-CHECKOUT.md) and [block setup guide](docs/ACESSO-E-AVISOS.md) in Portuguese.
 
 ## How it works
 
