@@ -1,11 +1,13 @@
 # Meu acesso ao curso
 
-A confirmação de pagamento e os lembretes de vencimento funcionam sem o bloco. Os avisos de protocolos de estorno exigem o bloco 0.3.0 e o cron ativo. O bloco consulta o período de acesso registrado no Moodle e mantém um histórico próprio para solicitações de estorno a partir da versão 0.2.0.
+A confirmação de pagamento e os lembretes de vencimento funcionam sem o bloco. Os avisos de protocolos de estorno exigem o bloco a partir da versão 0.3.0 e o cron ativo. O bloco consulta o período de acesso registrado no Moodle e mantém um histórico próprio para solicitações de estorno a partir da versão 0.2.0.
+
+[Manuais em português do Brasil](manuais/README.md) · Instalação, configuração, administração, atendimento de estornos e guia do estudante.
 
 ## Instalação no Moodle 5.2.2 e 5.3.2
 
-1. Instale ou atualize o plugin deste repositório em `public/enrol/mercadopagocpro`.
-2. Copie a pasta `companion/mpaccess` para `public/blocks/mpaccess`. Confira se `block_mpaccess.php` ficou diretamente nessa pasta.
+1. Extraia o ZIP de matrícula conforme o [manual de instalação](manuais/instalacao.md). Confira a pasta `public/enrol/mercadopagocpro`.
+2. Extraia o ZIP do bloco em `public/blocks/`. Confira a pasta `public/blocks/mpaccess`. Confira se `block_mpaccess.php` ficou diretamente nessa pasta.
 3. Conclua a instalação em Administração do site → Notificações e limpe os caches. Instale o pacote Português (Brasil) para alunos que usam esse idioma.
 4. No curso, ative a edição, abra a gaveta de blocos e adicione **Meu acesso ao curso**. O tema define a posição da gaveta.
 5. Em Participantes → Métodos de inscrição, edite a instância do Mercado Pago. Configure a duração, habilite as notificações de pagamento e selecione o aviso de vencimento para o responsável e o participante. Para uma matrícula de 30 dias, por exemplo, use antecedência de 7 dias.

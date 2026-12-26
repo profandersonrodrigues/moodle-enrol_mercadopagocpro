@@ -7,6 +7,8 @@
 
 O bloco é opcional e mantém a dependência mínima do plugin de matrícula no build 2026091801. Para esta homologação, use o par RC2. As candidatas substituem as duas RC1 de build 2026122600 sem mudanças de esquema. Versões mais antigas podem executar migrações anteriores.
 
+[Manuais em português do Brasil](manuais/README.md) · Instalação, configuração, administração, atendimento de estornos e guia do estudante.
+
 ## Instalar ou atualizar
 
 1. Use um Moodle isolado 5.2.2 ou 5.3.2. Faça backup consistente do banco, código e moodledata. Restrinja as saídas de e-mail aos endereços de teste.
