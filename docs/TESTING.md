@@ -4,17 +4,17 @@
 
 ### PHPUnit
 
-From your Moodle root, after initialising the test environment:
+Use an isolated Moodle checkout with a dedicated PHPUnit database prefix and data directory. Copy the source components including their tests to `public/enrol/mercadopagocpro` and `public/blocks/mpaccess` as in the CI workflow. Installable ZIPs omit tests. From the Moodle root:
 
 ```bash
 php admin/tool/phpunit/cli/init.php
-vendor/bin/phpunit --testsuite enrol_mercadopagocpro_testsuite
+vendor/bin/phpunit --testsuite enrol_mercadopagocpro_testsuite,block_mpaccess_testsuite
 ```
 
 or a single file:
 
 ```bash
-vendor/bin/phpunit enrol/mercadopagocpro/tests/payment_processor_test.php
+vendor/bin/phpunit public/enrol/mercadopagocpro/tests/payment_processor_test.php
 ```
 
 No test reaches the network. `tests/fixtures/mock_http_client.php` implements the

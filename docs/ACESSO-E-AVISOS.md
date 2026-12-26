@@ -1,6 +1,6 @@
 # Meu acesso ao curso
 
-O plugin de matrícula envia as notificações mesmo quando o bloco opcional não está instalado. O bloco consulta o período de acesso registrado no Moodle e mantém um histórico próprio para solicitações de estorno a partir da versão 0.2.0.
+A confirmação de pagamento e os lembretes de vencimento funcionam sem o bloco. Os avisos de protocolos de estorno exigem o bloco 0.3.0 e o cron ativo. O bloco consulta o período de acesso registrado no Moodle e mantém um histórico próprio para solicitações de estorno a partir da versão 0.2.0.
 
 ## Instalação no Moodle 5.2.2 e 5.3.2
 
@@ -32,6 +32,10 @@ shasum -a 256 -c SHA256SUMS
 ```
 
 No instalador de plugins do Moodle, carregue primeiro o ZIP de inscrição e conclua a instalação. Depois carregue o ZIP do bloco opcional. Cada arquivo contém uma única pasta, respectivamente `mercadopagocpro` e `mpaccess`. Se o plugin de matrícula já estiver instalado com o mesmo número de versão, use o procedimento de atualização de código do site e limpe os caches. O ZIP gerado automaticamente pelo GitHub para o código-fonte inclui o repositório inteiro e não é um pacote instalável.
+
+### Entrega pela Hostinger no bloco 0.3.0
+
+O servidor SMTP aceitou 16 mensagens fictícias. A consulta IMAP encontrou uma cópia de cada mensagem na caixa de entrada, oito para o perfil de estudante e oito para o de atendimento. O teste usou um único alias controlado para ambos os perfis. A confirmação financeira foi simulada. O ensaio não mede a entrega a outros provedores.
 
 ### Evidências da versão de desenvolvimento 66190f4
 

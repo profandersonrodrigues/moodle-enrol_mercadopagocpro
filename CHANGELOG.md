@@ -6,13 +6,12 @@ the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
-Nothing yet.
+### 1.1.2-dev.1 and optional block 0.3.0 (alpha)
 
-`1.1.x` is reserved for changes the Moodle Marketplace review asks for. `1.2.0`
-is the next planned release: porting `collector` from `enrol_mercadopagosub` so
-the currency and the account type are read from the collecting account rather
-than declared by hand, and reworking the Environment setting on top of it. See
-`HANDOVER-v1.1.0.md`.
+- Test Moodle 5.2.2 and 5.3.2, including concurrent payment handling and upgrades with existing transactions.
+- Add expiry notification scheduling and Brazilian Portuguese messages.
+- Package the optional course access block separately. It tracks refund requests, keeps a revision history and notifies students and authorised staff.
+- Keep support decisions independent of financial status. External refund testing remains open.
 
 ## [1.1.1] - 2026-09-18
 

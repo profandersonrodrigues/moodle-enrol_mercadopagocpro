@@ -21,3 +21,8 @@ jobs:
       - name: Validate first-party PHP files
         run: |
           find . -type f -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
+      - name: Verify installable Moodle archives
+        run: |
+          python3 .github/package.py "$RUNNER_TEMP/packages"
+          cd "$RUNNER_TEMP/packages"
+          sha256sum -c SHA256SUMS

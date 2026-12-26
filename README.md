@@ -14,6 +14,10 @@ Checkout Pro** and be enrolled automatically once the payment is credited.
 - **Default currency:** ARS (BRL, CLP, COP, MXN, PEN and UYU are also selectable)
 - **Licence:** GPL v3 or later
 
+## Development build
+
+Both components are alpha builds. The optional `block_mpaccess` displays paid access dates and handles refund support requests. Closing a request does not transfer funds. Provider-side test refunds and the resulting enrolment suspension still need end-to-end verification. See the [checkout results](docs/HOMOLOGACAO-CHECKOUT.md) and [block setup guide](docs/ACESSO-E-AVISOS.md) in Portuguese.
+
 ## How it works
 
 ```text
@@ -61,7 +65,7 @@ Several Mercado Pago enrolment plugins already exist for Moodle, and this one ow
 - [`enrol_mercadopagoar`](https://github.com/jpgiecco/moodle-enrol_mercadopagoar), a variant of the above adapted to Argentina using Bricks.
 - [`enrol_mercadopago`](https://github.com/harregoces/moodle-enrol_mercadopago) and [a fork of it](https://github.com/equicomv2/moodle-enrol_mercadopago), covering several countries.
 
-`enrol_mercadopagocpro` is a separate component rather than a fork. What it adds is a current codebase written against Moodle 5.2 and the official `mercadopago/dx-php` SDK, documented architecture, and an automated test suite (85 PHPUnit tests) that runs against a real site.
+`enrol_mercadopagocpro` is a separate component rather than a fork. What it adds is a current codebase written against Moodle 5.2 and the official `mercadopago/dx-php` SDK, documented architecture, and an automated PHPUnit suite that runs against a real site.
 
 I want to acknowledge all of them: they pushed me to develop this plugin, first for my own needs and then for anyone else who needs it. — Julio Tentor, `jtentor@juliotentor.com`
 
@@ -83,10 +87,13 @@ Specifically, these tools were employed as technical assistants for the architec
 
 ## Installation
 
-1. Copy this directory to `enrol/mercadopagocpro` inside your Moodle installation (`public/enrol/mercadopagocpro` on Moodle 5.x source trees).
+Use the component ZIPs from the same build. To build from a Git checkout, run `python3 .github/package.py dist` and verify with `(cd dist && shasum -a 256 -c SHA256SUMS)`. Back up the database, code and Moodle data before upgrading.
+
+1. Extract the enrolment ZIP under `public/enrol/` so the manifest is `public/enrol/mercadopagocpro/version.php`. Keep the repository and GitHub source archives outside the web root.
 2. Visit **Site administration ▸ Notifications** and complete the upgrade.
 3. Enable the method in **Site administration ▸ Plugins ▸ Enrolments ▸ Manage enrol plugins**.
 4. Configure the credentials in **Site administration ▸ Plugins ▸ Enrolments ▸ Mercado Pago Checkout Pro**.
+5. Optionally extract the block ZIP under `public/blocks/` so the manifest is `public/blocks/mpaccess/version.php`. Complete Notifications again, configure cron and add the block to the course. Assign refund support at course level.
 
 The official Mercado Pago PHP SDK is bundled under `vendor/mercadopago`, so no Composer step is required — and Composer must not be run inside the plugin directory. The bundled copy is byte-identical to upstream 3.14.0 and declared as such in `thirdpartylibs.xml`; a second copy installed alongside it would make that declaration false. The settings page reports the detected SDK version.
 
