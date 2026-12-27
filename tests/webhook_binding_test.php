@@ -236,7 +236,10 @@ final class webhook_binding_test extends \advanced_testcase {
         $buyer = $this->getDataGenerator()->create_user();
         $this->setUser($buyer);
         $this->mpclient->push_preference('PREF-BRL');
+        set_config('salesenabled', 1, 'enrol_mercadopagocpro');
         $order = (new local\checkout_service())->start($instance, $buyer);
+        // Payment and refund webhooks must still settle after sales are paused.
+        set_config('salesenabled', 0, 'enrol_mercadopagocpro');
         $txn = $order['transaction'];
         $this->assertSame('PREF-BRL', $txn->preferenceid);
         $this->assertSame($txn->externalreference, $this->mpclient->last_payload()['external_reference']);

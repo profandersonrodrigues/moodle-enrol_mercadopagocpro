@@ -2,6 +2,12 @@
 
 **Objetivo** — oferecer uma matrícula paga em reais, com acesso de 30 dias, aviso sete dias antes do fim e suporte a solicitações de estorno. Os valores são exemplos para homologação.
 
+## Pausa de vendas na RC3
+
+**Permitir novas vendas** começa desmarcada, inclusive ao atualizar a RC2. A opção é global e vale para teste e produção. Com o método habilitado e a opção desmarcada, o Moodle oculta a oferta, bloqueia a criação e a retomada de checkouts e mantém o processamento de pagamentos anteriores, matrículas e avisos. A pausa não revoga links já emitidos nem interrompe operações em andamento no Mercado Pago.
+
+Para reabrir vendas, revise todas as instâncias e credenciais antes de marcar a opção. Para testar compras, use um site isolado. Desabilitar o método inteiro pode interromper o acesso, os webhooks e a conciliação. Nesse caso, o bloco preserva a fila da equipe e o atalho de compradores com pagamento aprovado ou histórico, sem afirmar que a matrícula dá acesso. O usuário precisa conseguir entrar no curso para ver o bloco.
+
 ## 1. Habilitar o método e identificar as credenciais
 
 1. Em Administração do site → Plugins → Inscrições, localize o gerenciamento de métodos de inscrição e habilite **Mercado Pago Checkout Pro**. Abra as configurações do método. Os nomes dos menus podem variar com a tradução e o tema.

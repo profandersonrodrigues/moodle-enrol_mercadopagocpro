@@ -7,6 +7,8 @@
 `enrol_mercadopagocpro` lets students pay for a course through **Mercado Pago
 Checkout Pro** and be enrolled automatically once the payment is credited.
 
+**RC3** starts with sales paused on installation and upgrade. See [sales settings](docs/ADMINISTRATOR-SETUP.md).
+
 - **Component:** `enrol_mercadopagocpro`
 - **Directory:** `enrol/mercadopagocpro`
 - **Main class:** `enrol_mercadopagocpro_plugin`

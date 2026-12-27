@@ -1,5 +1,10 @@
 # What the administrator must configure
 
+**RC3 upgrade:** Allow new sales is off by default. Leave the method enabled to preserve
+access and payment processing. The switch blocks new and resumed checkouts in Moodle
+across all courses, but does not revoke previously issued provider links. Enable sales
+only after checking every instance and completing setup.
+
 This plugin is installed and working the moment Moodle finishes the upgrade. It will not
 take a single payment until you have done everything in P0, because every item there is a
 credential, a domain or a judgement call that only the holder of the Mercado Pago account

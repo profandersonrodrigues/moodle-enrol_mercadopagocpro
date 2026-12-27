@@ -28,6 +28,12 @@ use enrol_mercadopagocpro\event\preference_created;
  */
 class checkout_service
 {
+    /** Missing or unexpected settings must never open checkout. */
+    public static function sales_enabled(): bool {
+        return enrol_is_enabled('mercadopagocpro')
+            && (string)get_config('enrol_mercadopagocpro', 'salesenabled') === '1';
+    }
+
     /**
      * Constructor.
      *
@@ -52,6 +58,9 @@ class checkout_service
     public function start(\stdClass $instance, \stdClass $user): array {
         global $DB;
 
+        if (!self::sales_enabled()) {
+            throw new \moodle_exception('error:salespaused', 'enrol_mercadopagocpro');
+        }
         $settings = instance_settings::from_instance($instance);
         $this->validate($instance, $user, $settings);
 

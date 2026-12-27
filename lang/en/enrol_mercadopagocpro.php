@@ -380,3 +380,6 @@ $string['accessperiod'] = 'Access starts on {$a->start}. End of access: {$a->end
 $string['accessunlimited'] = 'no expiry date';
 $string['accesslastday'] = 'Access ends within 24 hours.';
 $string['accessdaysleft'] = 'Access ends in {$a} days.';
+$string['salesenabled'] = 'Allow new sales';
+$string['salesenabled_desc'] = 'Clear to stop new and resumed checkouts through Moodle in all courses. Links already issued by Mercado Pago may remain valid. Keep the enrolment method enabled to process earlier payments and preserve access.';
+$string['error:salespaused'] = 'Sales are paused. If you already paid, do not pay again.';

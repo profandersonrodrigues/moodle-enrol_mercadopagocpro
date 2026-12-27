@@ -46,6 +46,7 @@ final class checkout_service_test extends \advanced_testcase
      */
     public function test_start_creates_transaction_and_preference(): void {
         $this->setup_plugin();
+        set_config('salesenabled', 1, 'enrol_mercadopagocpro');
         [, $instance] = $this->create_course_with_instance();
         $user = $this->getDataGenerator()->create_user();
         $this->setUser($user);
@@ -74,6 +75,7 @@ final class checkout_service_test extends \advanced_testcase
      */
     public function test_idempotency_key_is_sent(): void {
         $this->setup_plugin();
+        set_config('salesenabled', 1, 'enrol_mercadopagocpro');
         [, $instance] = $this->create_course_with_instance();
         $user = $this->getDataGenerator()->create_user();
         $this->setUser($user);
@@ -96,6 +98,7 @@ final class checkout_service_test extends \advanced_testcase
      */
     public function test_second_start_reuses_the_preference(): void {
         $this->setup_plugin();
+        set_config('salesenabled', 1, 'enrol_mercadopagocpro');
         [, $instance] = $this->create_course_with_instance();
         $user = $this->getDataGenerator()->create_user();
         $this->setUser($user);
@@ -118,6 +121,7 @@ final class checkout_service_test extends \advanced_testcase
      */
     public function test_test_environment_still_uses_init_point(): void {
         $this->setup_plugin();
+        set_config('salesenabled', 1, 'enrol_mercadopagocpro');
         set_config('environment', credentials::ENV_TEST, 'enrol_mercadopagocpro');
         set_config('testaccesstoken', 'TEST-TOKEN', 'enrol_mercadopagocpro');
 
@@ -140,6 +144,7 @@ final class checkout_service_test extends \advanced_testcase
      */
     public function test_disabled_instance_is_refused(): void {
         $this->setup_plugin();
+        set_config('salesenabled', 1, 'enrol_mercadopagocpro');
         [, $instance] = $this->create_course_with_instance(['status' => ENROL_INSTANCE_DISABLED]);
         $user = $this->getDataGenerator()->create_user();
         $this->setUser($user);
@@ -155,6 +160,7 @@ final class checkout_service_test extends \advanced_testcase
      */
     public function test_zero_cost_is_refused(): void {
         $this->setup_plugin();
+        set_config('salesenabled', 1, 'enrol_mercadopagocpro');
         set_config('cost', 0, 'enrol_mercadopagocpro');
         [, $instance] = $this->create_course_with_instance(['cost' => 0]);
         $user = $this->getDataGenerator()->create_user();
@@ -171,6 +177,7 @@ final class checkout_service_test extends \advanced_testcase
      */
     public function test_already_enrolled_is_refused(): void {
         $this->setup_plugin();
+        set_config('salesenabled', 1, 'enrol_mercadopagocpro');
         [$course, $instance] = $this->create_course_with_instance();
         $user = $this->getDataGenerator()->create_user();
         $this->setUser($user);
@@ -190,6 +197,7 @@ final class checkout_service_test extends \advanced_testcase
      */
     public function test_missing_credentials_is_refused(): void {
         $this->setup_plugin();
+        set_config('salesenabled', 1, 'enrol_mercadopagocpro');
         set_config('accesstoken', '', 'enrol_mercadopagocpro');
         [, $instance] = $this->create_course_with_instance();
         $user = $this->getDataGenerator()->create_user();
@@ -208,6 +216,7 @@ final class checkout_service_test extends \advanced_testcase
         global $DB;
 
         $this->setup_plugin();
+        set_config('salesenabled', 1, 'enrol_mercadopagocpro');
         [, $instance] = $this->create_course_with_instance();
         $user = $this->getDataGenerator()->create_user();
         $this->setUser($user);
@@ -226,5 +235,45 @@ final class checkout_service_test extends \advanced_testcase
         $record = reset($records);
         $this->assertNotEmpty($record->lasterror);
         $this->assertEmpty($record->preferenceid);
+    }
+
+    /** No hidden form, direct call or reusable preference can bypass the pause. */
+    public function test_sales_gate(): void {
+        global $DB;
+        $this->setup_plugin();
+        [, $instance] = $this->create_course_with_instance();
+        $user = $this->getDataGenerator()->create_user();
+        $this->setUser($user);
+        $plugin = enrol_get_plugin('mercadopagocpro');
+        $checkout = new checkout_service();
+        $component = 'enrol_mercadopagocpro';
+        $deny = function () use ($checkout, $plugin, $user, $instance): void {
+            $this->assertFalse($plugin->show_enrolme_link($instance));
+            $this->assertSame('', $plugin->enrol_page_hook($instance));
+            try {
+                $checkout->start($instance, $user);
+                $this->fail('Checkout must not start or resume');
+            } catch (\moodle_exception $e) {
+                $this->assertSame('error:salespaused', $e->errorcode);
+            }
+        };
+        unset_config('salesenabled', $component);
+        $deny();
+        set_config('salesenabled', 'unexpected', $component);
+        $deny();
+        $this->assertSame(0, $DB->count_records(transaction::TABLE));
+        $this->assertEmpty($this->mpclient->requests);
+        set_config('salesenabled', 1, $component);
+        $this->assertTrue($plugin->show_enrolme_link($instance));
+        $this->mpclient->push_preference('PREF-1', 'https://mp.test/checkout/PREF-1');
+        $original = $checkout->start($instance, $user);
+        set_config('salesenabled', 0, $component);
+        $deny();
+        set_config('salesenabled', 1, $component);
+        $this->assertSame($original['redirecturl'], $checkout->start($instance, $user)['redirecturl']);
+        set_config('enrol_plugins_enabled', 'manual');
+        $deny();
+        $this->assertCount(1, $this->mpclient->requests);
+        $this->assertSame(1, $DB->count_records(transaction::TABLE));
     }
 }

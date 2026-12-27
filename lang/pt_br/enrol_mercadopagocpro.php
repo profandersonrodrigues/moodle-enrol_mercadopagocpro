@@ -365,3 +365,6 @@ $string['webhookratelimit_desc'] = 'Quantidade máxima de notificações por min
 $string['webhooksecret'] = 'Chave secreta do webhook';
 $string['webhooksecret_desc'] = 'Chave de assinatura exibida na configuração do webhook em <em>Suas integrações</em>. Sem ela, não é possível validar as notificações recebidas.';
 $string['webhookurl_desc'] = 'Configure este endereço como destino do webhook na aplicação do Mercado Pago — <code>{$a}</code>';
+$string['salesenabled'] = 'Permitir novas vendas';
+$string['salesenabled_desc'] = 'Desmarque para impedir novos pagamentos e a retomada de checkouts pelo Moodle em todos os cursos. Links já emitidos pelo Mercado Pago podem continuar válidos. Mantenha o método ativo para processar pagamentos anteriores e preservar o acesso.';
+$string['error:salespaused'] = 'As vendas estão pausadas. Se já pagou, não refaça o pagamento.';

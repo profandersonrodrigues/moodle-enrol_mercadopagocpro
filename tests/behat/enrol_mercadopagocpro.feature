@@ -16,6 +16,7 @@ Feature: Mercado Pago Checkout Pro enrolment method
       | user     | role    | contextlevel | reference |
       | manager1 | manager | System       |           |
     And the following config values are set as admin:
+      | salesenabled   | 1                    | enrol_mercadopagocpro |
       | accesstoken    | TEST-ACCESS-TOKEN    | enrol_mercadopagocpro |
       | webhooksecret  | TEST-WEBHOOK-SECRET  | enrol_mercadopagocpro |
       | currency       | ARS                  | enrol_mercadopagocpro |

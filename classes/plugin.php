@@ -25,6 +25,7 @@
 
 use core\output\single_button;
 use core_enrol\output\enrol_page;
+use enrol_mercadopagocpro\local\checkout_service;
 use enrol_mercadopagocpro\local\credentials;
 use enrol_mercadopagocpro\local\instance_settings;
 use enrol_mercadopagocpro\local\sdk;
@@ -128,7 +129,7 @@ class enrol_mercadopagocpro_plugin extends enrol_plugin
      * @return bool
      */
     public function show_enrolme_link(stdClass $instance) {
-        return (int)$instance->status === ENROL_INSTANCE_ENABLED;
+        return checkout_service::sales_enabled() && (int)$instance->status === ENROL_INSTANCE_ENABLED;
     }
 
     /**
@@ -339,6 +340,9 @@ class enrol_mercadopagocpro_plugin extends enrol_plugin
     public function enrol_page_hook(stdClass $instance) {
         global $USER, $OUTPUT, $DB;
 
+        if (!$this->show_enrolme_link($instance)) {
+            return '';
+        }
         $now = time();
         if ($instance->enrolstartdate != 0 && $instance->enrolstartdate > $now) {
             return '';

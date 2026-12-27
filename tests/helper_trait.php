@@ -98,6 +98,7 @@ trait helper_trait
         set_config('accesstoken', 'TEST-ACCESS-TOKEN', 'enrol_mercadopagocpro');
         set_config('publickey', 'TEST-PUBLIC-KEY', 'enrol_mercadopagocpro');
         set_config('webhooksecret', 'TEST-WEBHOOK-SECRET', 'enrol_mercadopagocpro');
+        set_config('salesenabled', 0, 'enrol_mercadopagocpro');
         set_config('environment', 'production', 'enrol_mercadopagocpro');
         set_config('currency', 'ARS', 'enrol_mercadopagocpro');
 

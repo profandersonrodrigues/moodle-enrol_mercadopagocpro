@@ -32,6 +32,13 @@ use enrol_mercadopagocpro\local\util;
 defined('MOODLE_INTERNAL') || die();
 
 if ($ADMIN->fulltree) {
+    $settings->add(new admin_setting_configcheckbox(
+        'enrol_mercadopagocpro/salesenabled',
+        get_string('salesenabled', 'enrol_mercadopagocpro'),
+        get_string('salesenabled_desc', 'enrol_mercadopagocpro'),
+        0
+    ));
+
     // Diagnostics.
     $notices = [];
     if (!sdk::is_available()) {
