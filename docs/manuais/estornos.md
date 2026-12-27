@@ -45,6 +45,6 @@ Na abertura e em cada atualização, o Moodle agenda avisos individuais ao estud
 
 O aviso de devolução do protocolo e o aviso geral de reversão da matrícula são independentes. Se ambos estiverem ativos, o estudante pode receber os dois. O contato opcional **Pedir ajuda com um estorno** abre um aplicativo de e-mail e não cria protocolo.
 
-## Limite da homologação RC2
+## Limite da homologação RC3
 
 O ensaio de devolução no ambiente externo retornou HTTP 401, causa 7. O suporte ainda precisa esclarecer o procedimento. Não use dinheiro real para reproduzir o erro. Para concluir o ensaio, com uma única compra fictícia válida e a política de suspensão selecionada, confira a devolução no provedor, o evento assinado `payment.updated`, o estado `refunded`, a suspensão, a remoção do papel aplicável e a ausência de duplicação ao receber o mesmo evento novamente.

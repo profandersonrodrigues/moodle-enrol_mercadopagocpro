@@ -2,6 +2,8 @@
 
 Use a mesma conta Moodle para pagar, abrir o curso e acompanhar pedidos de estorno. **Se o pagamento estiver pendente ou você já tiver sido cobrado, confira a situação antes de pagar novamente.**
 
+Se as vendas estiverem pausadas, a opção de compra fica oculta. Se o curso estiver oculto ou seu acesso tiver terminado, use o canal de suporte da instituição ou o link de atendimento recebido por e-mail.
+
 ## Como pagar e entrar no curso
 
 1. Entre no Moodle e abra o curso. Confira o nome, o valor, a moeda, o prazo oferecido e as condições de parcelamento.

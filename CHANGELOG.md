@@ -4,6 +4,10 @@ All notable changes to `enrol_mercadopagocpro` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.2-rc.3]
+
+New and resumed Moodle checkouts now require explicit site-wide opt-in. Upgrades start paused. Previously issued payment links may still work. Existing payments, refunds and expiry notifications continue to be processed when the method stays enabled.
+
 ## Distribution
 
 The [optional block](https://github.com/profandersonrodrigues/moodle-block_mpaccess) now has its own repository, release drafts, tests and packaging. The RC2 installable files are unchanged. Existing sites do not need to reinstall either plugin.

@@ -40,7 +40,7 @@ Em Administração do site → Servidor → Tarefas, confira as tarefas agendada
 
 | Sintoma | Próxima verificação |
 | --- | --- |
-| Método ausente ou indisponível | Confira habilitação no site e curso, HTTPS, preço positivo, datas, vagas, credenciais e SDK. Teste com estudante ainda sem matrícula ativa por esse método. |
+| Método ausente ou indisponível | Confira primeiro **Permitir novas vendas** e depois a habilitação no site e curso, HTTPS, preço positivo, datas, vagas, credenciais e SDK. Teste com estudante ainda sem matrícula ativa por esse método. |
 | Compra aprovada e curso fechado | Confira valor, moeda, referência, vagas e logs da transação. Inspecione o vínculo do usuário antes de criar uma matrícula manual ou sugerir novo pagamento. |
 | Evento rejeitado com 401 | Confira origem da chave secreta, ambiente, relógio e preservação dos cabeçalhos no proxy. Diferencie esse erro de entrada do 401 devolvido pela API de estorno. |
 | Bloco vazio | Verifique se ele foi adicionado à página do curso, se a gaveta está aberta e se o usuário tem acesso pago ativo. A equipe depende da permissão de atendimento. |

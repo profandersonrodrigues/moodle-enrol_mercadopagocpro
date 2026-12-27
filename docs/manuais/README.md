@@ -1,6 +1,6 @@
 # Mercado Pago no Moodle
 
-**Manuais em português do Brasil · Edição RC2 · 26 de dezembro de 2026**
+**Manuais em português do Brasil · Edição RC3**
 
 O **Mercado Pago Checkout Pro** registra o pagamento e gerencia a matrícula. O bloco opcional **Meu acesso ao curso** mostra o prazo ao estudante e organiza o atendimento de estornos. A confirmação de pagamento e o aviso de vencimento funcionam sem o bloco. Os protocolos e seus avisos dependem dele.
 
@@ -14,8 +14,8 @@ O **Mercado Pago Checkout Pro** registra o pagamento e gerencia a matrícula. O 
 
 ## Escopo desta edição
 
-- Matrícula **1.1.2-rc.2** e bloco **0.3.1-rc.2**, ambos no build Moodle `2026122601`. Referência de código em [ca3796c](https://github.com/profandersonrodrigues/moodle-enrol_mercadopagocpro/tree/ca3796c7f2dd5aa32018f4ad73a74c1255f58819).
-- Testes locais no Moodle 5.2.2 e 5.3.2. Interface conferida no Boost, com larguras simuladas de 320, 390, 768 e 1366 pixels para os modelos de pagamento. O aplicativo Moodle e aparelhos físicos não fizeram parte desse ensaio.
+- Matrícula **1.1.2-rc.3** e bloco **0.3.1-rc.3**, ambos no build `2026122801`. Veja as pré-versões de [matrícula](https://github.com/profandersonrodrigues/moodle-enrol_mercadopagocpro/releases/tag/v1.1.2-rc.3) e [bloco](https://github.com/profandersonrodrigues/moodle-block_mpaccess/releases/tag/v0.3.1-rc.3).
+- A suíte conjunta no Moodle 5.3.2 passou em 97 testes com 438 verificações. Os pagamentos e as notificações externas foram simulados.
 - **Uso em homologação.** A compra fictícia e a matrícula foram verificadas no projeto. A devolução de teste pela API retornou HTTP 401, causa 7. A suspensão foi exercitada com simulação. Falta confirmar a devolução no provedor e a suspensão após a notificação externa assinada.
 
 ## Como distribuir

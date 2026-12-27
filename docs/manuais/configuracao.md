@@ -8,6 +8,8 @@
 
 Para reabrir vendas, revise todas as instâncias e credenciais antes de marcar a opção. Para testar compras, use um site isolado. Desabilitar o método inteiro pode interromper o acesso, os webhooks e a conciliação. Nesse caso, o bloco preserva a fila da equipe e o atalho de compradores com pagamento aprovado ou histórico, sem afirmar que a matrícula dá acesso. O usuário precisa conseguir entrar no curso para ver o bloco.
 
+Para iniciar uma compra simulada em homologação isolada, marque **Permitir novas vendas** após configurar o vendedor de teste. Desmarque ao terminar.
+
 ## 1. Habilitar o método e identificar as credenciais
 
 1. Em Administração do site → Plugins → Inscrições, localize o gerenciamento de métodos de inscrição e habilite **Mercado Pago Checkout Pro**. Abra as configurações do método. Os nomes dos menus podem variar com a tradução e o tema.
