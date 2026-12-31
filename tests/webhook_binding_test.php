@@ -243,7 +243,9 @@ final class webhook_binding_test extends \advanced_testcase {
         $txn = $order['transaction'];
         $this->assertSame('PREF-BRL', $txn->preferenceid);
         $this->assertSame($txn->externalreference, $this->mpclient->last_payload()['external_reference']);
-        $this->assertStringContainsString('enrolid=' . $instance->id, $this->mpclient->last_payload()['notification_url']);
+        parse_str(parse_url($this->mpclient->last_payload()['notification_url'], PHP_URL_QUERY), $params);
+        $this->assertSame((string)$instance->id, $params['enrolid']);
+        $this->assertSame('webhooks', $params['source_news']);
         $this->setUser(null);
         $context = \context_course::instance($course->id);
         $this->assertFalse(is_enrolled($context, $buyer, '', true));

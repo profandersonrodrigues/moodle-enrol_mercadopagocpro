@@ -90,7 +90,7 @@ if ($argv[1] === 'seed') {
     exit;
 }
 
-check_it($version === 2026122801 && $hasfield, 'Upgrade missing');
+check_it($version === 2026123101 && $hasfield, 'Upgrade missing');
 if ($argv[1] === 'restored') {
     check_it($CFG->dbname === 'mp_restore', 'Expected a separate restored database');
     $transactions = $DB->get_records(transaction::TABLE, [], 'id');

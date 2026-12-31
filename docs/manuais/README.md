@@ -1,5 +1,7 @@
 # Mercado Pago no Moodle
 
+Para o método 1.1.2-rc.4, consulte o [complemento da RC4](../RC4.md). O bloco continua na RC3.
+
 **Manuais em português do Brasil · Edição RC3**
 
 O **Mercado Pago Checkout Pro** registra o pagamento e gerencia a matrícula. O bloco opcional **Meu acesso ao curso** mostra o prazo ao estudante e organiza o atendimento de estornos. A confirmação de pagamento e o aviso de vencimento funcionam sem o bloco. Os protocolos e seus avisos dependem dele.

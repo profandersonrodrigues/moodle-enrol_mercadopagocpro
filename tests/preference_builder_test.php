@@ -89,7 +89,11 @@ final class preference_builder_test extends \advanced_testcase
 
         $this->assertSame('approved', $request['auto_return']);
         $this->assertStringContainsString('/enrol/mercadopagocpro/webhook.php', $request['notification_url']);
-        $this->assertStringContainsString('enrolid=', $request['notification_url']);
+        $this->assertStringStartsWith('https://', $request['notification_url']);
+        $this->assertStringNotContainsString('&amp;', $request['notification_url']);
+        parse_str(parse_url($request['notification_url'], PHP_URL_QUERY), $params);
+        $this->assertGreaterThan(0, (int)$params['enrolid']);
+        $this->assertSame('webhooks', $params['source_news']);
         $this->assertStringStartsWith('mpcp-', $request['external_reference']);
         $this->assertFalse($request['binary_mode']);
     }

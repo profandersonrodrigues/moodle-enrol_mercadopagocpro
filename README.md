@@ -7,7 +7,7 @@
 `enrol_mercadopagocpro` lets students pay for a course through **Mercado Pago
 Checkout Pro** and be enrolled automatically once the payment is credited.
 
-**RC3** starts with sales paused on installation and upgrade. See [sales settings](docs/ADMINISTRATOR-SETUP.md).
+**RC4** starts with sales paused on installation and upgrade. See [sales settings](docs/ADMINISTRATOR-SETUP.md).
 
 - **Component:** `enrol_mercadopagocpro`
 - **Directory:** `enrol/mercadopagocpro`
@@ -20,7 +20,7 @@ Checkout Pro** and be enrolled automatically once the payment is credited.
 
 ## Release candidates
 
-Checkout Pro 1.1.2-rc.3 and Meu acesso ao curso 0.3.1-rc.3 are for staging. See the [RC3 installation and verification checklist](docs/RC3.md). The optional [block_mpaccess](https://github.com/profandersonrodrigues/moodle-block_mpaccess) displays paid access dates and handles refund support requests. Closing a request does not transfer funds. Provider-side test refunds and the resulting enrolment suspension still need end-to-end verification. See the [checkout results](docs/HOMOLOGACAO-CHECKOUT.md) and [block setup guide](docs/ACESSO-E-AVISOS.md) in Portuguese.
+Checkout Pro 1.1.2-rc.4 and Meu acesso ao curso 0.3.1-rc.3 are for staging. See the [RC4 installation and verification checklist](docs/RC4.md). The optional [block_mpaccess](https://github.com/profandersonrodrigues/moodle-block_mpaccess) displays paid access dates and handles refund support requests. Closing a request does not transfer funds. Provider-side test refunds and the resulting enrolment suspension still need end-to-end verification. See the [checkout results](docs/HOMOLOGACAO-CHECKOUT.md) and [block setup guide](docs/ACESSO-E-AVISOS.md) in Portuguese.
 
 ## How it works
 

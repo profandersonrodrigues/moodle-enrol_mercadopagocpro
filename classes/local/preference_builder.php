@@ -194,7 +194,10 @@ class preference_builder
      * @return string
      */
     protected function build_notification_url(): string {
-        return util::plugin_url('webhook.php', ['enrolid' => (int)$this->instance->id])->out(false);
+        return util::plugin_url('webhook.php', [
+            'enrolid' => (int)$this->instance->id,
+            'source_news' => 'webhooks',
+        ])->out(false);
     }
 
     /**
