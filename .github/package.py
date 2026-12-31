@@ -21,6 +21,8 @@ if fields['component'] != 'enrol_mercadopagocpro' or not re.fullmatch(r'[0-9]+\.
     raise ValueError('Unexpected Moodle component or release')
 if '-rc.' in release and not re.search(r'\$plugin->maturity\s*=\s*MATURITY_RC\s*;', manifest):
     raise ValueError('Expected release candidate maturity')
+if '-' not in release and not re.search(r'\$plugin->maturity\s*=\s*MATURITY_STABLE\s*;', manifest):
+    raise ValueError('Expected stable maturity for a stable release')
 target = out / f'enrol_mercadopagocpro-{release}.zip'
 files = git('ls-tree', '-r', '--name-only', commit).decode().splitlines()
 with zipfile.ZipFile(target, 'w') as archive:

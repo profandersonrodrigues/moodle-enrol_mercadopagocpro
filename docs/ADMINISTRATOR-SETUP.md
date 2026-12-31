@@ -1,6 +1,6 @@
 # What the administrator must configure
 
-**RC3 upgrade:** Allow new sales is off by default. Leave the method enabled to preserve
+**1.1.2 upgrade** — Allow new sales defaults to off on new sites. Check the existing setting before and after upgrading. Leave the method enabled to preserve
 access and payment processing. The switch blocks new and resumed checkouts in Moodle
 across all courses, but does not revoke previously issued provider links. Enable sales
 only after checking every instance and completing setup.

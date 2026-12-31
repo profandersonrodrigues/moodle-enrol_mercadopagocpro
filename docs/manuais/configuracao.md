@@ -2,9 +2,9 @@
 
 **Objetivo** — oferecer uma matrícula paga em reais, com acesso de 30 dias, aviso sete dias antes do fim e suporte a solicitações de estorno. Os valores são exemplos para homologação.
 
-## Pausa de vendas na RC3
+## Pausa de vendas
 
-**Permitir novas vendas** começa desmarcada, inclusive ao atualizar a RC2. A opção é global e vale para teste e produção. Com o método habilitado e a opção desmarcada, o Moodle oculta a oferta, bloqueia a criação e a retomada de checkouts e mantém o processamento de pagamentos anteriores, matrículas e avisos. A pausa não revoga links já emitidos nem interrompe operações em andamento no Mercado Pago.
+**Permitir novas vendas** começa desmarcada em instalações novas. Atualizações preservam o valor configurado. A opção é global e vale para teste e produção. Com o método habilitado e a opção desmarcada, o Moodle oculta a oferta, bloqueia a criação e a retomada de checkouts e mantém o processamento de pagamentos anteriores, matrículas e avisos. A pausa não revoga links já emitidos nem interrompe operações em andamento no Mercado Pago.
 
 Para reabrir vendas, revise todas as instâncias e credenciais antes de marcar a opção. Para testar compras, use um site isolado. Desabilitar o método inteiro pode interromper o acesso, os webhooks e a conciliação. Nesse caso, o bloco preserva a fila da equipe e o atalho de compradores com pagamento aprovado ou histórico, sem afirmar que a matrícula dá acesso. O usuário precisa conseguir entrar no curso para ver o bloco.
 
@@ -29,7 +29,7 @@ O plugin escolhe um conjunto. Não conte com a chave de webhook do site para com
 
 ## 2. Configurar e verificar as notificações do provedor
 
-1. Copie o endereço HTTPS exibido nas configurações do plugin. Ele termina em `/enrol/mercadopagocpro/webhook.php`. Na aplicação correspondente, configure as notificações de pagamentos para esse endereço e ambiente. [Documentação de Webhooks do Mercado Pago](https://www.mercadopago.com.br/developers/pt/docs/checkout-pro/additional-content/notifications/webhooks).
+1. Copie o endereço HTTPS exibido nas configurações do plugin. Nas novas preferências, o plugin acrescenta `enrolid` e `source_news=webhooks` automaticamente. Mantenha a validação de assinatura obrigatória. O endereço base termina em `/enrol/mercadopagocpro/webhook.php`. Na aplicação correspondente, configure as notificações de pagamentos para esse endereço e ambiente. [Documentação de Webhooks do Mercado Pago](https://www.mercadopago.com.br/developers/pt/docs/checkout-pro/additional-content/notifications/webhooks).
 2. Mantenha **Exigir assinatura válida** ativo. O servidor precisa receber o corpo, os parâmetros e os cabeçalhos originais, inclusive `x-signature` e `x-request-id`. Confira a sincronização do relógio do servidor.
 3. Na criação da preferência, o plugin acrescenta `enrolid` à URL de notificação. Esse número identifica a instância de matrícula. Não o substitua pelo número do curso nem fixe o de uma turma para todo o site.
 4. Verifique a chegada de um evento assinado e a consulta do pagamento pelo plugin. Se o processamento em segundo plano estiver ativo, aguarde também a tarefa correspondente. Um retorno do navegador ou um evento recebido isoladamente não comprova crédito nem matrícula.

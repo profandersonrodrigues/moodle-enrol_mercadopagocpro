@@ -4,6 +4,10 @@ All notable changes to `enrol_mercadopagocpro` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.2] - 2026-12-31
+
+Stable build `2026123102` retains RC4 runtime behaviour and schema. New preferences request signed webhook delivery, and the global sales switch defaults to off on new installations. Existing sales settings are preserved. See the [installation manual](docs/manuais/instalacao.md) and [test results](docs/RC4.md).
+
 ## [1.1.2-rc.4] - 2026-12-31
 
 New Checkout Pro preferences request Webhooks with `source_news=webhooks` while retaining the enrolment instance ID. Existing preferences keep their original URL. See [RC4](docs/RC4.md).

@@ -4,6 +4,8 @@
 
 ## 1. Preparar o ambiente
 
+Se o método já estiver instalado, desmarque **Permitir novas vendas** antes de atualizar e confira a opção depois. O Moodle preserva configurações existentes. A pausa não cancela links já emitidos. Mantenha o método habilitado para processar pagamentos anteriores.
+
 - Confira a versão em Administração do site → Notificações. A suíte local da RC4 foi executada com Moodle 5.3.2, PHP 8.3 e PostgreSQL 17 em ambiente local. Confira também os requisitos da sua versão do Moodle.
 - Providencie HTTPS para o endereço público do Moodle, acesso administrativo, cron e saída de e-mail. Na cópia de testes, isole o banco e o diretório de dados, restrinja a entrega a uma caixa controlada e remova credenciais de produção.
 - Salve juntos o banco, o código completo, o arquivo de configuração e o diretório de dados do Moodle. Guarde a cópia fora da pasta pública, com acesso restrito. Registre versões e contagens de transações, matrículas e histórico. Confira a restauração em outro ambiente antes da troca.
@@ -13,16 +15,16 @@
 
 | Ordem | Arquivo | Caminho esperado após a extração |
 | --- | --- | --- |
-| 1 | `enrol_mercadopagocpro-1.1.2-rc.4.zip` | `public/enrol/mercadopagocpro/version.php` |
-| 2 | `block_mpaccess-0.3.1-rc.4.zip` | `public/blocks/mpaccess/version.php` |
+| 1 | `enrol_mercadopagocpro-1.1.2.zip` | `public/enrol/mercadopagocpro/version.php` |
+| 2 | `block_mpaccess-0.3.1.zip` | `public/blocks/mpaccess/version.php` |
 
-Os caminhos partem da raiz do código do Moodle 5 nas instalações testadas. Se você já estiver na pasta pública, comece em `enrol/` ou `blocks/`. Use o ZIP individual do componente. O arquivo de código-fonte do GitHub contém o repositório inteiro. O bloco requer a matrícula a partir do build `2026091801`. Para reproduzir esta edição, instale o par RC3.
+Os caminhos partem da raiz do código do Moodle 5 nas instalações testadas. Se você já estiver na pasta pública, comece em `enrol/` ou `blocks/`. Use o ZIP individual do componente. O arquivo de código-fonte do GitHub contém o repositório inteiro. O bloco requer a matrícula a partir do build `2026091801`. Para reproduzir esta edição, instale as duas versões estáveis indicadas.
 
-Consulte as distribuições de [matrícula](https://github.com/profandersonrodrigues/moodle-enrol_mercadopagocpro/releases) e [bloco](https://github.com/profandersonrodrigues/moodle-block_mpaccess/releases). Baixe os ZIPs instaláveis e os respectivos arquivos .zip.sha256 da RC3. No macOS, abra o terminal nessa pasta e execute os comandos abaixo. No Linux, pode usar `sha256sum` em lugar de `shasum -a 256`.
+Consulte as distribuições de [matrícula](https://github.com/profandersonrodrigues/moodle-enrol_mercadopagocpro/releases) e [bloco](https://github.com/profandersonrodrigues/moodle-block_mpaccess/releases). Baixe os ZIPs instaláveis e os respectivos arquivos .zip.sha256 da mesma versão. No macOS, abra o terminal nessa pasta e execute os comandos abaixo. No Linux, pode usar `sha256sum` em lugar de `shasum -a 256`.
 
 ```sh
-shasum -a 256 -c enrol_mercadopagocpro-1.1.2-rc.4.zip.sha256
-shasum -a 256 -c block_mpaccess-0.3.1-rc.4.zip.sha256
+shasum -a 256 -c enrol_mercadopagocpro-1.1.2.zip.sha256
+shasum -a 256 -c block_mpaccess-0.3.1.zip.sha256
 ```
 
 Prossiga somente se ambos indicarem `OK`. Se houver divergência, obtenha novamente o pacote e a soma da mesma versão junto ao mantenedor.
@@ -37,7 +39,7 @@ Prossiga somente se ambos indicarem `OK`. Se houver divergência, obtenha novame
 
 ## 4. Conferir e reverter
 
-A atualização da RC3 para a RC4 altera o build de `2026122801` para `2026123101` sem alterar o esquema. Confira se não há atualização pendente, compare as contagens anteriores e abra uma transação e um protocolo conhecidos. Em instalação nova, espere listas vazias.
+A atualização da RC3 ou RC4 para as versões estáveis eleva ambos os componentes ao build `2026123102` sem alterar o esquema. Confira se não há atualização pendente, compare as contagens anteriores e abra uma transação e um protocolo conhecidos. Em instalação nova, espere listas vazias.
 
 Se a atualização falhar, guarde o erro sem expor dados pessoais, mantenha o site em manutenção e interrompa as tarefas. Restaure banco, código, configuração e dados do mesmo ponto no tempo. Antes de reabrir, confira alterações ou pagamentos ocorridos após a cópia para evitar perdas. Substituir apenas os arquivos por uma versão mais antiga pode deixar o banco incompatível.
 

@@ -1,8 +1,6 @@
 # Mercado Pago no Moodle
 
-Para o método 1.1.2-rc.4, consulte o [complemento da RC4](../RC4.md).
-
-**Manuais em português do Brasil · Edição RC4**
+**Manuais em português do Brasil · Edição estável**
 
 O **Mercado Pago Checkout Pro** registra o pagamento e gerencia a matrícula. O bloco opcional **Meu acesso ao curso** mostra o prazo ao estudante e organiza o atendimento de estornos. A confirmação de pagamento e o aviso de vencimento funcionam sem o bloco. Os protocolos e seus avisos dependem dele.
 
@@ -16,10 +14,10 @@ O **Mercado Pago Checkout Pro** registra o pagamento e gerencia a matrícula. O 
 
 ## Escopo desta edição
 
-- Matrícula **1.1.2-rc.4** e bloco **0.3.1-rc.4**, ambos no build `2026123101`. Veja as pré-versões de [matrícula](https://github.com/profandersonrodrigues/moodle-enrol_mercadopagocpro/releases/tag/v1.1.2-rc.4) e [bloco](https://github.com/profandersonrodrigues/moodle-block_mpaccess/releases/tag/v0.3.1-rc.4).
-- A suíte conjunta no Moodle 5.3.2 passou em 97 testes com 438 verificações. Os pagamentos e as notificações externas foram simulados.
-- **Atualização de 31/12/2026.** Uma devolução integral pelo painel do vendedor de teste gerou um evento assinado e a suspensão automática no método RC4 com o bloco RC3. Veja o [manual de estornos](estornos.md).
+- Matrícula **1.1.2** e bloco **0.3.1**, ambos no build `2026123102`. Veja as versões estáveis de [matrícula](https://github.com/profandersonrodrigues/moodle-enrol_mercadopagocpro/releases/tag/v1.1.2) e [bloco](https://github.com/profandersonrodrigues/moodle-block_mpaccess/releases/tag/v0.3.1).
+- O ensaio com saldo fictício na RC4 confirmou matrícula após aprovação e suspensão após devolução pelo vendedor. Consulte o [manual de estornos](estornos.md). A devolução por API não foi validada.
+- Mantenha **Permitir novas vendas** desmarcada durante a atualização. Confirme o estado antes e depois da instalação.
 
 ## Como distribuir
 
-Entregue o guia 05 aos estudantes junto com o canal institucional de suporte. Mantenha essa informação disponível também fora do curso para quem perder o acesso. Antes de liberar a turma, designe a equipe, documente a política de atendimento da instituição e faça uma compra de teste seguindo o manual 02.
+Entregue o guia 05 aos estudantes junto com o canal institucional de suporte. Divulgue esse canal também fora do curso para quem perder o acesso. Antes de liberar a turma, designe a equipe e documente os prazos e critérios para devolução.

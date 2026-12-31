@@ -2,7 +2,7 @@
 
 **Objetivo** — responder ao estudante pelo Moodle e acompanhar a devolução junto ao setor financeiro. Cada transação admite um protocolo. O bloco registra o histórico e envia avisos. **Nenhum botão de atendimento movimenta dinheiro ou suspende a matrícula.**
 
-### Localizar a venda na RC4
+### Localizar a venda no Mercado Pago
 
 Em **Atender solicitações de estorno**, abra um protocolo e selecione **Abrir pagamento no Mercado Pago**. O botão aparece apenas para a equipe com permissão de atendimento no curso, em pagamentos em reais com identificador numérico válido. O estudante não vê esse atalho.
 
