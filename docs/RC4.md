@@ -12,7 +12,7 @@ Novas preferências recebem `notification_url` com `enrolid` e `source_news=webh
 2. Mantenha **Permitir novas vendas** desmarcada. Em homologação, o método precisa estar habilitado para receber webhooks de compras anteriores. Confirme a política de suspensão e o vínculo com a transação original.
 3. Para a compra de teste já realizada, o suporte informou que a devolução por POST não está disponível nesse cenário. Use somente o painel do vendedor de teste, em Atividade → Detalhe do pagamento → Devolver dinheiro, se disponível. Não use uma conta real.
 4. Confirme `refunded` em `GET /v1/payments/{id}`, a entrega de `payment.updated` assinado, a suspensão e a perda de acesso sem avisos duplicados. Se a API confirmar a devolução sem entrega do evento, informe apenas ID e horário ao suporte em canal privado.
-5. A devolução da compra antiga não comprova a entrega na nova URL. Essa validação exige uma preferência criada pela RC4 em homologação.
+5. Use uma preferência nova da RC4 para verificar a entrega de `payment.created` e a matrícula automática.
 
 ## Evidência em 31/12/2026
 
@@ -22,10 +22,14 @@ Em 31/12/2026, o vendedor de teste devolveu integralmente R$ 100,00 ao comprador
 
 Na cópia de homologação com o método RC4 ativo e novas vendas bloqueadas, três eventos distintos `payment.updated` passaram pela validação de assinatura e foram processados com HTTP 200 às 13h02min53s, 13h02min57s e 13h04min57s. Todos correspondiam ao mesmo pagamento, instância e transação. O Moodle registrou uma reversão, uma atualização de matrícula e uma remoção de papel. A matrícula passou de ativa a suspensa, sem acesso ativo nem papel atribuído por essa instância. Não houve conciliação ou suspensão manual.
 
-Também houve doze notificações com assinatura inválida até o encerramento do ensaio, seis de cada tipo `payment` e `merchant_order`. Receberam HTTP 401 e não foram processadas. O envio externo de e-mail estava desligado. A preferência original foi criada antes da RC4. A entrega externa com `source_news=webhooks` ainda requer uma preferência nova em ambiente isolado.
+Também houve doze notificações com assinatura inválida até o encerramento do ensaio, seis de cada tipo `payment` e `merchant_order`. Receberam HTTP 401 e não foram processadas. O envio externo de e-mail estava desligado. A preferência original foi criada antes da RC4.
 
 ## Nova compra e atendimento · 31/12/2026
 
-Em Moodle 5.3.2 isolado, a RC4 gerou uma nova preferência fictícia de R$ 100,00 com liberação restrita ao processo de teste. A consulta ao Mercado Pago confirmou o vendedor de teste e os dois parâmetros de notificação. A transação permanece em `created`, sem matrícula, enquanto aguarda a autenticação do comprador de teste. A aprovação e a entrega de um webhook assinado nessa URL ainda precisam ser verificadas.
+Em 31/12/2026, no Moodle 5.3.2 isolado, o Checkout Pro RC4 gerou uma preferência de R$ 100,00 com `enrolid` e `source_news=webhooks`. A liberação de vendas ficou restrita ao processo que gerou a preferência. Antes do pagamento, a transação estava em `created` e o aluno não tinha matrícula. Uma requisição de controle sem assinatura recebeu HTTP 401 sem processamento.
+
+O comprador usou saldo fictício. A API confirmou `approved`, BRL 100, comprador e vendedor de teste distintos e a referência da transação. O campo `live_mode` veio como `true` mesmo com essas contas de teste. Verifique as identidades e a origem das credenciais antes de reproduzir o ensaio.
+
+Às 13h36min33s (Brasília), o Moodle recebeu `payment.created` com assinatura válida e respondeu HTTP 200. O processamento levou um segundo. Houve uma aprovação, uma matrícula ativa por 30 dias e uma atribuição de papel de estudante no curso. A verificação de acesso ativo retornou verdadeiro, sem intervenção manual. A nova compra não foi estornada. A suspensão descrita no ensaio anterior pertence a outra compra.
 
 No [detalhe do protocolo](manuais/estornos.md), **Abrir pagamento no Mercado Pago** pesquisa a venda em reais na conta vendedora. A busca foi conferida com a venda fictícia anterior. Somente a equipe autorizada no curso recebe o link. Abrir a pesquisa não executa uma devolução. A suíte local conjunta passou com 98 testes e 454 verificações. Nenhuma atualização foi aplicada à produção.

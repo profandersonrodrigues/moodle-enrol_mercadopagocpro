@@ -20,7 +20,7 @@ Checkout Pro** and be enrolled automatically once the payment is credited.
 
 ## Release candidates
 
-Checkout Pro 1.1.2-rc.4 and Meu acesso ao curso 0.3.1-rc.4 are for staging. See the [RC4 installation and verification checklist](docs/RC4.md). The optional [block_mpaccess](https://github.com/profandersonrodrigues/moodle-block_mpaccess) displays paid access dates and handles refund support requests. Staff can open the seller’s activity filtered by payment number for BRL requests. Closing a request does not transfer funds. A full test refund from the seller dashboard triggered automatic suspension on RC4. The original preference predates RC4, so external delivery with the new URL parameter remains to be tested. See the [checkout results](docs/HOMOLOGACAO-CHECKOUT.md) and [block setup guide](docs/ACESSO-E-AVISOS.md) in Portuguese.
+Checkout Pro 1.1.2-rc.4 and Meu acesso ao curso 0.3.1-rc.4 are for staging. See the [RC4 installation and verification checklist](docs/RC4.md). The optional [block_mpaccess](https://github.com/profandersonrodrigues/moodle-block_mpaccess) displays paid access dates and handles refund support requests. Staff can open the seller’s activity filtered by payment number for BRL requests. Closing a request does not transfer funds. A full test refund from the seller dashboard triggered automatic suspension on RC4. A separate test purchase using a new RC4 preference with `source_news=webhooks` delivered a signed payment event and activated one 30-day enrolment. See the [checkout results](docs/HOMOLOGACAO-CHECKOUT.md) and [block setup guide](docs/ACESSO-E-AVISOS.md) in Portuguese.
 
 ## How it works
 

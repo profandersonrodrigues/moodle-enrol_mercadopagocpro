@@ -12,7 +12,15 @@ Em 31/12/2026, o vendedor de teste devolveu integralmente R$ 100,00 ao comprador
 
 Na cópia de homologação com o método RC4 ativo e novas vendas bloqueadas, três eventos distintos `payment.updated` passaram pela validação de assinatura e foram processados com HTTP 200 às 13h02min53s, 13h02min57s e 13h04min57s. Todos correspondiam ao mesmo pagamento, instância e transação. O Moodle registrou uma reversão, uma atualização de matrícula e uma remoção de papel. A matrícula passou de ativa a suspensa, sem acesso ativo nem papel atribuído por essa instância. Não houve conciliação ou suspensão manual.
 
-Também houve doze notificações com assinatura inválida até o encerramento do ensaio, seis de cada tipo `payment` e `merchant_order`. Receberam HTTP 401 e não foram processadas. O envio externo de e-mail estava desligado. A preferência original foi criada antes da RC4. A entrega externa com `source_news=webhooks` ainda requer uma preferência nova em ambiente isolado.
+Também houve doze notificações com assinatura inválida até o encerramento do ensaio, seis de cada tipo `payment` e `merchant_order`. Receberam HTTP 401 e não foram processadas. O envio externo de e-mail estava desligado. A preferência original foi criada antes da RC4.
+
+## Nova compra com a RC4 e matrícula automática
+
+Em 31/12/2026, no Moodle 5.3.2 isolado, o Checkout Pro RC4 gerou uma preferência de R$ 100,00 com `enrolid` e `source_news=webhooks`. A liberação de vendas ficou restrita ao processo que gerou a preferência. Antes do pagamento, a transação estava em `created` e o aluno não tinha matrícula. Uma requisição de controle sem assinatura recebeu HTTP 401 sem processamento.
+
+O comprador usou saldo fictício. A API confirmou `approved`, BRL 100, comprador e vendedor de teste distintos e a referência da transação. O campo `live_mode` veio como `true` mesmo com essas contas de teste. Verifique as identidades e a origem das credenciais antes de reproduzir o ensaio.
+
+Às 13h36min33s (Brasília), o Moodle recebeu `payment.created` com assinatura válida e respondeu HTTP 200. O processamento levou um segundo. Houve uma aprovação, uma matrícula ativa por 30 dias e uma atribuição de papel de estudante no curso. A verificação de acesso ativo retornou verdadeiro, sem intervenção manual. A nova compra não foi estornada. A suspensão descrita no ensaio anterior pertence a outra compra.
 
 ## Roteiro para repetir o ensaio externo
 
