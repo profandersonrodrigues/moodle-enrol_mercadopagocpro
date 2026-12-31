@@ -30,6 +30,14 @@ Em 31/12/2026, no Moodle 5.3.2 isolado, o Checkout Pro RC4 gerou uma preferênci
 
 O comprador usou saldo fictício. A API confirmou `approved`, BRL 100, comprador e vendedor de teste distintos e a referência da transação. O campo `live_mode` veio como `true` mesmo com essas contas de teste. Verifique as identidades e a origem das credenciais antes de reproduzir o ensaio.
 
-Às 13h36min33s (Brasília), o Moodle recebeu `payment.created` com assinatura válida e respondeu HTTP 200. O processamento levou um segundo. Houve uma aprovação, uma matrícula ativa por 30 dias e uma atribuição de papel de estudante no curso. A verificação de acesso ativo retornou verdadeiro, sem intervenção manual. A nova compra não foi estornada. A suspensão descrita no ensaio anterior pertence a outra compra.
+Às 13h36min33s (Brasília), o Moodle recebeu `payment.created` com assinatura válida e respondeu HTTP 200. O processamento levou um segundo. Houve uma aprovação, uma matrícula ativa por 30 dias e uma atribuição de papel de estudante no curso. A verificação de acesso ativo retornou verdadeiro, sem intervenção manual.
 
-No [detalhe do protocolo](manuais/estornos.md), **Abrir pagamento no Mercado Pago** pesquisa a venda em reais na conta vendedora. A busca foi conferida com a venda fictícia anterior. Somente a equipe autorizada no curso recebe o link. Abrir a pesquisa não executa uma devolução. A suíte local conjunta passou com 98 testes e 454 verificações. Nenhuma atualização foi aplicada à produção.
+No [detalhe do protocolo](manuais/estornos.md), **Abrir pagamento no Mercado Pago** pesquisa a venda em reais na conta vendedora. Somente a equipe autorizada no curso recebe o link. Abrir a pesquisa não executa uma devolução. A suíte local conjunta passou com 98 testes e 454 verificações. Nenhuma atualização foi aplicada à produção.
+
+### Estorno da mesma compra pela conta vendedora
+
+O bloco foi atualizado para a RC4 na cópia isolada antes de abrir o protocolo. Testamos uma cópia local do botão gerado pelo painel da equipe. A pesquisa do Mercado Pago preservou o número da venda após a autenticação do vendedor de teste. Abrir o protocolo e consultar a venda manteve a matrícula ativa.
+
+A equipe confirmou a devolução no painel do vendedor. A API registrou uma única devolução aprovada de R$ 100,00 às 13h43min20s (Brasília) e o pagamento passou a `refunded`. O primeiro `payment.updated` assinado chegou às 13h43min21s e foi processado em um segundo. O Moodle respondeu HTTP 200.
+
+As notificações subsequentes não duplicaram a reversão. O Moodle registrou uma reversão, uma atualização de matrícula e uma remoção do papel de estudante. A única matrícula ficou suspensa e a consulta de acesso ativo retornou falso, sem conciliação manual. O protocolo continuou aberto para atendimento. A opção **Permitir novas vendas** foi conferida em produção e permaneceu desmarcada. O teste usou o painel do vendedor e não validou o POST de devolução pela API.

@@ -62,3 +62,5 @@ O aviso de devolução do protocolo e o aviso geral de reversão da matrícula s
 3. Confira a devolução no provedor e a atualização da transação no Moodle. O acesso depende da política de reversão e de outras matrículas ativas. Encerrar o protocolo não movimenta valores.
 
 No ensaio de 31/12/2026, uma devolução integral fictícia pelo painel disparou a suspensão automática na homologação com o método RC4 e o bloco RC3. A preferência era anterior à RC4. O POST de devolução não estava disponível nesse cenário de teste.
+
+Em um segundo ensaio no mesmo dia, os dois plugins estavam na RC4 para o estorno. Uma cópia local do botão **Abrir pagamento no Mercado Pago**, gerado pelo painel do protocolo fictício, abriu a pesquisa pelo número da venda. Após autenticar o vendedor de teste, a equipe conferiu a transação e confirmou a devolução integral de R$ 100,00 no Mercado Pago. O Moodle suspendeu a matrícula automaticamente após validar a notificação e consultar o pagamento. O histórico registrou uma única reversão mesmo com várias notificações.
