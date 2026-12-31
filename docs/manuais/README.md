@@ -18,7 +18,7 @@ O **Mercado Pago Checkout Pro** registra o pagamento e gerencia a matrícula. O 
 
 - Matrícula **1.1.2-rc.3** e bloco **0.3.1-rc.3**, ambos no build `2026122801`. Veja as pré-versões de [matrícula](https://github.com/profandersonrodrigues/moodle-enrol_mercadopagocpro/releases/tag/v1.1.2-rc.3) e [bloco](https://github.com/profandersonrodrigues/moodle-block_mpaccess/releases/tag/v0.3.1-rc.3).
 - A suíte conjunta no Moodle 5.3.2 passou em 97 testes com 438 verificações. Os pagamentos e as notificações externas foram simulados.
-- **Uso em homologação.** A compra fictícia e a matrícula foram verificadas no projeto. A devolução de teste pela API retornou HTTP 401, causa 7. A suspensão foi exercitada com simulação. Falta confirmar a devolução no provedor e a suspensão após a notificação externa assinada.
+- **Atualização de 31/12/2026.** Uma devolução integral pelo painel do vendedor de teste gerou um evento assinado e a suspensão automática no método RC4 com o bloco RC3. Veja o [manual de estornos](estornos.md).
 
 ## Como distribuir
 

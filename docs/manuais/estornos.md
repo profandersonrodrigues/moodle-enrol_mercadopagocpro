@@ -45,6 +45,12 @@ Na abertura e em cada atualização, o Moodle agenda avisos individuais ao estud
 
 O aviso de devolução do protocolo e o aviso geral de reversão da matrícula são independentes. Se ambos estiverem ativos, o estudante pode receber os dois. O contato opcional **Pedir ajuda com um estorno** abre um aplicativo de e-mail e não cria protocolo.
 
-## Limite da homologação RC3
+## Como devolver pelo painel do vendedor
 
-O ensaio de devolução no ambiente externo retornou HTTP 401, causa 7. O suporte ainda precisa esclarecer o procedimento. Não use dinheiro real para reproduzir o erro. Para concluir o ensaio, com uma única compra fictícia válida e a política de suspensão selecionada, confira a devolução no provedor, o evento assinado `payment.updated`, o estado `refunded`, a suspensão, a remoção do papel aplicável e a ausência de duplicação ao receber o mesmo evento novamente.
+**Atender solicitações de estorno** mostra apenas pedidos abertos por estudantes e seus históricos. A fila pode ficar vazia mesmo com pagamentos aprovados. A matrícula manual não cria um pagamento. A equipe acompanha o protocolo no Moodle e efetua a operação financeira no Mercado Pago.
+
+1. Na conta vendedora correta, abra **Atividade** e localize a venda pelo identificador. Confira comprador, valor, moeda e situação antes de prosseguir.
+2. Abra o detalhe da venda e selecione **Devolver dinheiro** se disponível. Revise valor e tarifas antes de confirmar. Se o resultado for incerto, consulte a operação antes de tentar novamente.
+3. Confira a devolução no provedor e a atualização da transação no Moodle. O acesso depende da política de reversão e de outras matrículas ativas. Encerrar o protocolo não movimenta valores.
+
+No ensaio de 31/12/2026, uma devolução integral fictícia pelo painel disparou a suspensão automática na homologação com o método RC4 e o bloco RC3. A preferência era anterior à RC4. O POST de devolução não estava disponível nesse cenário de teste.

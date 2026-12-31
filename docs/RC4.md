@@ -16,4 +16,10 @@ Novas preferências recebem `notification_url` com `enrolid` e `source_news=webh
 
 ## Evidência em 31/12/2026
 
-No Moodle 5.3.2 com PHP 8.3 e PostgreSQL 17, passaram 97 testes com 443 verificações. O ensaio com API simulada confirmou a URL na preferência, o bloqueio de novas vendas, a aprovação e a suspensão por estorno com as vendas pausadas. A consulta ao provedor ainda indicava pagamento aprovado sem devolução. A confirmação externa permanece pendente.
+No Moodle 5.3.2 com PHP 8.3 e PostgreSQL 17, passaram 97 testes com 443 verificações. O ensaio com API simulada confirmou a URL na preferência, o bloqueio de novas vendas, a aprovação e a suspensão por estorno com as vendas pausadas.
+
+Em 31/12/2026, o vendedor de teste devolveu integralmente R$ 100,00 ao comprador fictício pelo painel do Mercado Pago. A API confirmou uma única devolução aprovada às 13h02min51s (Brasília), pagamento `refunded` e R$ 100,00 devolvidos. A compra original usou um cartão de teste e gerou matrícula de 30 dias. O suporte informou que o POST de devolução não estava disponível para esse cenário de teste após o HTTP 401, causa 7.
+
+Na cópia de homologação com o método RC4 ativo e novas vendas bloqueadas, dois eventos distintos `payment.updated` passaram pela validação de assinatura e foram processados com HTTP 200 às 13h02min53s e 13h02min57s. Ambos correspondiam ao mesmo pagamento, instância e transação. O Moodle registrou uma reversão, uma atualização de matrícula e uma remoção de papel. A matrícula passou de ativa a suspensa, sem acesso ativo nem papel atribuído por essa instância. Não houve conciliação ou suspensão manual.
+
+Também houve oito notificações com assinatura inválida na janela inicial, quatro de cada tipo `payment` e `merchant_order`. Receberam HTTP 401 e não foram processadas. O envio externo de e-mail estava desligado. A preferência original foi criada antes da RC4. A entrega externa com `source_news=webhooks` ainda requer uma preferência nova em ambiente isolado.
