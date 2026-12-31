@@ -1,8 +1,8 @@
 # Mercado Pago no Moodle
 
-Para o método 1.1.2-rc.4, consulte o [complemento da RC4](../RC4.md). O bloco continua na RC3.
+Para o método 1.1.2-rc.4, consulte o [complemento da RC4](../RC4.md).
 
-**Manuais em português do Brasil · Edição RC3**
+**Manuais em português do Brasil · Edição RC4**
 
 O **Mercado Pago Checkout Pro** registra o pagamento e gerencia a matrícula. O bloco opcional **Meu acesso ao curso** mostra o prazo ao estudante e organiza o atendimento de estornos. A confirmação de pagamento e o aviso de vencimento funcionam sem o bloco. Os protocolos e seus avisos dependem dele.
 
@@ -16,7 +16,7 @@ O **Mercado Pago Checkout Pro** registra o pagamento e gerencia a matrícula. O 
 
 ## Escopo desta edição
 
-- Matrícula **1.1.2-rc.3** e bloco **0.3.1-rc.3**, ambos no build `2026122801`. Veja as pré-versões de [matrícula](https://github.com/profandersonrodrigues/moodle-enrol_mercadopagocpro/releases/tag/v1.1.2-rc.3) e [bloco](https://github.com/profandersonrodrigues/moodle-block_mpaccess/releases/tag/v0.3.1-rc.3).
+- Matrícula **1.1.2-rc.4** e bloco **0.3.1-rc.4**, ambos no build `2026123101`. Veja as pré-versões de [matrícula](https://github.com/profandersonrodrigues/moodle-enrol_mercadopagocpro/releases/tag/v1.1.2-rc.4) e [bloco](https://github.com/profandersonrodrigues/moodle-block_mpaccess/releases/tag/v0.3.1-rc.4).
 - A suíte conjunta no Moodle 5.3.2 passou em 97 testes com 438 verificações. Os pagamentos e as notificações externas foram simulados.
 - **Atualização de 31/12/2026.** Uma devolução integral pelo painel do vendedor de teste gerou um evento assinado e a suspensão automática no método RC4 com o bloco RC3. Veja o [manual de estornos](estornos.md).
 

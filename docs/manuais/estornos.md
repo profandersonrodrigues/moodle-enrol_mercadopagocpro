@@ -2,6 +2,14 @@
 
 **Objetivo** — responder ao estudante pelo Moodle e acompanhar a devolução junto ao setor financeiro. Cada transação admite um protocolo. O bloco registra o histórico e envia avisos. **Nenhum botão de atendimento movimenta dinheiro ou suspende a matrícula.**
 
+### Localizar a venda na RC4
+
+Em **Atender solicitações de estorno**, abra um protocolo e selecione **Abrir pagamento no Mercado Pago**. O botão aparece apenas para a equipe com permissão de atendimento no curso, em pagamentos em reais com identificador numérico válido. O estudante não vê esse atalho.
+
+A nova aba abre **Atividade** com o número do pagamento na pesquisa. Entre na conta vendedora correta e selecione a venda. Confira número, valor e data antes de qualquer ação. Se a pesquisa se perder após o login, repita a busca pelo número exibido no Moodle. Se houver divergência, interrompa o atendimento financeiro.
+
+O atalho não autoriza nem executa a devolução. Confirme o resultado no Mercado Pago e confira o estado da matrícula no Moodle antes de encerrar o protocolo.
+
 ## 1. Designar responsáveis
 
 1. Em Administração do site → Usuários → Permissões → Definir papéis, crie um papel sem arquétipo chamado **Responsável por estornos**, com nome curto `mprefundsupport`. O ZIP não cria esse papel automaticamente.
