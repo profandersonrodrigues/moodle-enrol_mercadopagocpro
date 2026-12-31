@@ -90,7 +90,14 @@ if ($argv[1] === 'seed') {
     exit;
 }
 
-check_it($version === 2026123101 && $hasfield, 'Upgrade missing');
+// Compare the installed database version with the candidate, independently of the legacy fixture.
+$expectedversion = (static function(): int {
+    $plugin = new stdClass();
+    require __DIR__ . '/../version.php';
+    return (int)$plugin->version;
+})();
+check_it($version === $expectedversion && $version > 2026091800 && $hasfield,
+    "Upgrade missing: expected $expectedversion, found $version, enrolid field " . (int)$hasfield);
 if ($argv[1] === 'restored') {
     check_it($CFG->dbname === 'mp_restore', 'Expected a separate restored database');
     $transactions = $DB->get_records(transaction::TABLE, [], 'id');

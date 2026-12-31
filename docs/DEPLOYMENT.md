@@ -4,8 +4,8 @@
 
 | | |
 | --- | --- |
-| Moodle | 5.2.2 (`2026042002.00`) or a later 5.2 release |
-| PHP | 8.2 or later (the Mercado Pago SDK requires it) |
+| Moodle | 5.2.2 (`2026042002.00`) or later in the 5.2 and 5.3 branches |
+| PHP | 8.3 or later within the supported range for your Moodle release |
 | PHP extensions | `curl`, `json`, `openssl`, `sodium` (for credential encryption), `intl` (recommended, for currency formatting) |
 | Transport | HTTPS with a publicly resolvable domain name |
 | Outbound | `https://api.mercadopago.com` and, for split payments, `https://auth.mercadopago.com` |
@@ -16,21 +16,13 @@
 
 ## Install
 
-```bash
-cd /path/to/moodle
-# Moodle 5.x source trees keep code under public/
-git clone <repo> public/enrol/mercadopagocpro
-php admin/cli/upgrade.php --non-interactive
-php admin/cli/purge_caches.php
-```
-
-Then enable it:
+Use the [installable release](https://github.com/profandersonrodrigues/moodle-enrol_mercadopagocpro/releases/tag/v1.1.2) and its matching checksum. Back up code, database and Moodle data before replacing any files. Test the restore on a separate site. In a new installation, run these commands from the Moodle root with the downloaded files stored outside the public directory.
 
 ```bash
-php admin/cli/cfg.php --name=enrol_plugins_enabled --set="manual,guest,self,cohort,mercadopagocpro"
+shasum -a 256 -c enrol_mercadopagocpro-1.1.2.zip.sha256 && unzip -q enrol_mercadopagocpro-1.1.2.zip -d public/enrol/
 ```
 
-or through **Site administration ▸ Plugins ▸ Enrolments ▸ Manage enrol plugins**.
+After a successful checksum and extraction, complete the installation under **Site administration → Notifications**. Keep **Allow new sales** unchecked. Enable the method through **Site administration → Plugins → Enrolments → Manage enrol plugins** without changing the other methods. Install the [optional block](https://github.com/profandersonrodrigues/moodle-block_mpaccess/releases/tag/v0.3.1) after the enrolment plugin.
 
 ### The SDK
 
@@ -81,10 +73,7 @@ https://your-site.example/enrol/mercadopagocpro/webhook.php
 Subscribe to the **Payments** topic. Merchant orders are also handled if you
 subscribe to them.
 
-The plugin additionally sets `notification_url` on every preference it creates,
-with an `enrolid` query parameter, so notifications work even before the
-dashboard is configured — but registering it there is what covers events that
-arrive outside a preference.
+New preferences include `enrolid` and `source_news=webhooks` in `notification_url`. Existing preferences keep their previous URL. Require signature verification and confirm delivery with a test payment on an isolated site.
 
 ### 3. Encryption key
 
@@ -159,14 +148,14 @@ enrolment. It should never happen; if it does, the `lasterror` column says why
 
 ## Upgrading
 
+Pause new sales before updating. Existing provider links may still accept payment. Preserve the method and all existing records. After taking a backup, use a maintenance window to replace the plugin directories with verified releases. Run these commands from the Moodle root.
+
 ```bash
-cd public/enrol/mercadopagocpro && git pull
 php admin/cli/upgrade.php --non-interactive
 php admin/cli/purge_caches.php
 ```
 
-Transactions are never deleted by an upgrade. When you replace the bundled SDK,
-update the version recorded in `thirdpartylibs.xml` as well.
+Check both versions, sales settings, current enrolments, transactions, request histories and scheduled tasks before reopening the site. Restore code, data, configuration and database together if rollback is necessary.
 
 ## Uninstalling
 

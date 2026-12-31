@@ -95,7 +95,7 @@ This repository distributes the enrolment plugin. The [optional block](https://g
 
 1. Extract the enrolment ZIP under `public/enrol/` so the manifest is `public/enrol/mercadopagocpro/version.php`. Keep the repository and GitHub source archives outside the web root.
 2. Visit **Site administration ▸ Notifications** and complete the upgrade.
-3. Enable the method in **Site administration ▸ Plugins ▸ Enrolments ▸ Manage enrol plugins**.
+3. Keep **Allow new sales** unchecked. Enable the method in **Site administration ▸ Plugins ▸ Enrolments ▸ Manage enrol plugins**.
 4. Configure the credentials in **Site administration ▸ Plugins ▸ Enrolments ▸ Mercado Pago Checkout Pro**.
 5. Optionally extract the block ZIP under `public/blocks/` so the manifest is `public/blocks/mpaccess/version.php`. Complete Notifications again, configure cron and add the block to the course. Assign refund support at course level.
 
@@ -153,7 +153,7 @@ It also carries a **course welcome message**, behaving exactly as in `enrol_self
 - [`docs/TESTING.md`](docs/TESTING.md) — unit tests, Behat and end-to-end testing with Mercado Pago test users.
 - [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — production checklist and hardening.
 - [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) — symptoms, causes and fixes.
-- [`docs/HUMAN-TASKS.md`](docs/HUMAN-TASKS.md) — the prioritised list of things only a human can do: credentials, webhook registration, business decisions, and the known gaps.
+- [`docs/ADMINISTRATOR-SETUP.md`](docs/ADMINISTRATOR-SETUP.md) — the prioritised list of things only a human can do: credentials, webhook registration, business decisions, and the known gaps.
 - [`CHANGELOG.md`](CHANGELOG.md) — release history.
 
 ## References

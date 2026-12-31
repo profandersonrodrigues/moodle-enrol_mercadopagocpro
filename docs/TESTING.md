@@ -4,10 +4,10 @@
 
 ### PHPUnit
 
-Use an isolated Moodle checkout with a dedicated PHPUnit database prefix and data directory. Check out [the independent block](https://github.com/profandersonrodrigues/moodle-block_mpaccess/tree/daacfb853137f132cc756a32b9646faac00be5f2) separately. Copy the source components including their tests to `public/enrol/mercadopagocpro` and `public/blocks/mpaccess` as in the CI workflow. Installable ZIPs omit tests. From the Moodle root:
+Use an isolated Moodle checkout with a dedicated PHPUnit database prefix and data directory. Check out [the independent block](https://github.com/profandersonrodrigues/moodle-block_mpaccess/tree/8789acc5ccc80bec987fe68c51cf38d395cbf449) separately. Copy the source components including their tests to `public/enrol/mercadopagocpro` and `public/blocks/mpaccess` as in the CI workflow. Installable ZIPs omit tests. From the Moodle root:
 
 ```bash
-php admin/tool/phpunit/cli/init.php
+php public/admin/tool/phpunit/cli/init.php
 vendor/bin/phpunit --testsuite enrol_mercadopagocpro_testsuite,block_mpaccess_testsuite
 ```
 
