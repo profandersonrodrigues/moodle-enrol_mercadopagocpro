@@ -1,5 +1,13 @@
 # Testing
 
+## Release verification for 1.2.0 and block 1.0.0
+
+- [Joint job](https://github.com/profandersonrodrigues/moodle-enrol_mercadopagocpro/actions/runs/53234990223) on Moodle 5.2.2 and 5.3.2 with PHP 8.3 and PostgreSQL 17. Both runs passed 100 tests and 462 assertions each. The job also checked concurrent payments, upgrade with records, database restore and scheduled tasks.
+- [Block job](https://github.com/profandersonrodrigues/moodle-block_mpaccess/actions/runs/53234988243) passed 11 tests and 102 assertions on each Moodle version. These are included in the joint total.
+- Isolated Moodle 5.3.2 with Chrome 159 over local HTTPS passed four Behat scenarios and all 60 steps. These cover method creation, invalid prices and display of the purchase button. No payment was submitted.
+- Both release ZIPs upgraded an isolated Moodle 5.3.2 from 1.1.2 and 0.3.1. Two upgrade passes preserved the sales pause and the contents of the six tables compared. The schema check passed. Only version.php changed in each installable archive.
+- The [production pilot](manuais/README.md) used the previous stable pair. The new builds were tested separately. The GitHub release does not update any live Moodle site.
+
 ## Automated tests
 
 ### PHPUnit
@@ -71,69 +79,24 @@ the `@enrol_mercadopagocpro` tag the tool builds by default rather than adding t
 it, so a bare negation runs the whole of Moodle's own Behat suite. Both conditions
 have to go in one expression, as above.
 
-A self-signed certificate does not solve it either. Before running anything,
+The test certificate must be trusted by the CLI process. Before running anything,
 Moodle curls `$CFG->behat_wwwroot/admin/tool/behat/tests/behat/fixtures/environment.php`
 from PHP CLI and requires HTTP 200 (`behat_util::check_server_status()`). That
 curl verifies the certificate, and no browser flag affects it.
 
-The arrangement that works everywhere is therefore: **the same hostname as
-production, on a different port, with the same real certificate.** Moodle
-distinguishes the two sites by host *and* port, the certificate matches the
-hostname so curl is happy, and a `hosts` entry keeps the clone from ever reaching
-the production machine.
+#### 1. Use an isolated local site
 
-#### 1. Point the hostname at the clone itself
+Use a disposable database and a separate data directory. Bind the test server to
+loopback and keep outbound email disabled. A dedicated test certificate with a
+matching subject alternative name keeps production keys and DNS out of the test.
 
-```bash
-echo "127.0.0.1 your-site.example.com" | sudo tee -a /etc/hosts
-```
+#### 2. Serve the Moodle public directory over HTTPS
 
-Use the exact hostname of `$CFG->wwwroot`. This is what makes the certificate
-valid for the Behat site, and it also isolates the clone: any request it makes to
-its own hostname stays on the machine.
-
-#### 2. A second HTTPS listener with the production certificate
-
-First read the certificate paths out of the existing configuration rather than
-guessing them:
-
-```bash
-sudo grep -rn "SSLCertificate" /opt/bitnami/apache/conf/vhosts/ \
-                               /opt/bitnami/apache/conf/bitnami/ | head
-```
-
-Then, reusing those paths:
-
-```apache
-Listen 8443
-<VirtualHost _default_:8443>
-    DocumentRoot "/path/to/moodle/public"
-    SSLEngine on
-    SSLCertificateFile    "<the path you just found>"
-    SSLCertificateKeyFile "<the key path you just found>"
-    <Directory "/path/to/moodle/public">
-        Options -Indexes +FollowSymLinks
-        AllowOverride All
-        Require all granted
-    </Directory>
-</VirtualHost>
-```
-
-On Bitnami this belongs in its own file under
-`/opt/bitnami/apache/conf/vhosts/`, not in `httpd.conf`.
-
-```bash
-sudo /opt/bitnami/apache/bin/httpd -t              # syntax
-sudo /opt/bitnami/ctlscript.sh restart apache
-curl -I https://your-site.example.com:8443/login/index.php    # no -k needed
-```
-
-That `curl` without `-k` is the checkpoint that matters: it proves the exact call
-`init.php` will make can succeed. Nothing else is worth trying until it does.
-
-Port 8443 needs no firewall or security-group change. Every party — Apache,
-chromedriver, Chrome, the CLI — runs on the same machine, and the traffic never
-leaves it.
+For example, use a local listener at `https://127.0.0.1:18943` with a certificate
+for that IP address. Set the CLI test process CA bundle to include the test CA.
+Use the same HTTPS URL for the Behat browser profile and the Moodle test site.
+Route PHP requests and slash arguments to the correct script under `public/`.
+After initialisation verify the test URL from both PHP and the isolated browser.
 
 #### 3. Browser and driver
 
@@ -147,7 +110,7 @@ chromium --version && chromedriver --version    # major versions must match
 In `config.php`, before `require_once(__DIR__ . '/public/lib/setup.php');`:
 
 ```php
-$CFG->behat_wwwroot  = 'https://your-site.example.com:8443';
+$CFG->behat_wwwroot  = 'https://127.0.0.1:18943';
 $CFG->behat_prefix   = 'beh_';
 $CFG->behat_dataroot = '/var/moodledata_behat';
 $CFG->behat_faildump_path = '/var/behat_faildumps';
@@ -161,7 +124,6 @@ $CFG->behat_profiles = [
                 'goog:chromeOptions' => [
                     'args' => [
                         'headless=new',
-                        'no-sandbox',
                         'disable-dev-shm-usage',
                         'disable-gpu',
                         'window-size=1366,768',
@@ -180,12 +142,8 @@ $CFG->behat_profiles = [
   `dataroot` and `phpunit_dataroot`, and writable by the web server user.
 - Write the Chrome arguments **without** the leading `--`; Moodle strips it anyway
   (`behat_config_util::get_behat_profile()`).
-- `headless=new` and `no-sandbox` are what let Chrome run on a server with no
-  display. `disable-dev-shm-usage` avoids crashes on the small `/dev/shm` that
-  container-derived images tend to have.
-- `behat_faildump_path` gives you a screenshot and an HTML dump per failing
-  scenario. On a first run it is the difference between diagnosing in one step and
-  guessing.
+- `headless=new` runs Chrome without a display. Keep the sandbox enabled.
+- `behat_faildump_path` stores screenshots and HTML for failed scenarios. Keep these private.
 
 #### 5. Start chromedriver
 

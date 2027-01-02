@@ -232,10 +232,11 @@ access that a second, valid payment is paying for), or the reversal has not been
 reconciled yet. Press the re-check icon.
 
 **A student lost access after a partial refund**
-Mercado Pago reports a partial refund as a `refunded` status on the payment. The
-plugin treats any `refunded` as a reversal. If you routinely make partial
-refunds, set the reversal action to *Keep the enrolment* and handle access
-manually.
+Check the amount returned and the current payment status in the seller dashboard.
+The plugin applies its reversal policy to a `refunded` status regardless of amount.
+It does not calculate proportional access. Review other valid payments and enrolments
+before deciding whether access should change. Changing the course policy can also
+affect future full refunds and chargebacks.
 
 ## Split payments
 
