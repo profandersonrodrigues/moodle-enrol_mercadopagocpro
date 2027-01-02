@@ -10,6 +10,10 @@ A nova aba abre **Atividade** com o número do pagamento na pesquisa. Entre na c
 
 O atalho não autoriza nem executa a devolução. Confirme o resultado no Mercado Pago e confira o estado da matrícula no Moodle antes de encerrar o protocolo.
 
+## Tratamento adicional na matrícula 1.2.1 em revisão
+
+Uma indicação explícita de devolução parcial ou valor devolvido divergente no estado `refunded` mantém o estado anterior para conferência manual. Confira o detalhe da transação e o painel do vendedor. Se o provedor informar `refunded` sem valor devolvido nem indicação parcial, permanece a política de reversão integral descrita abaixo. Não existe rateio automático dos dias de acesso.
+
 ## Devolução integral e parcial
 
 O fluxo validado é a devolução integral pelo painel do vendedor. O Moodle registra o protocolo e aplica a política de acesso ao receber a atualização confirmada. A equipe deve conferir o resultado financeiro no Mercado Pago. A devolução via API permanece fora do fluxo validado.

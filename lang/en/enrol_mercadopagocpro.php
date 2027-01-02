@@ -195,7 +195,7 @@ $string['message_payment_failed_body'] = 'Hi {$a->fullname},
 
 Your payment of {$a->amount} for "{$a->coursename}" was not completed ({$a->status}).
 
-No charge was made and you have not been enrolled. You can try again from the course enrolment page:
+Check your statement before trying again. If charged, contact support. Course page:
 {$a->courseurl}';
 $string['message_payment_failed_subject'] = 'Payment not completed: {$a->coursename}';
 $string['message_payment_pending_body'] = 'Hi {$a->fullname},
@@ -383,3 +383,6 @@ $string['accessdaysleft'] = 'Access ends in {$a} days.';
 $string['salesenabled'] = 'Allow new sales';
 $string['salesenabled_desc'] = 'Clear to stop new and resumed checkouts through Moodle in all courses. Links already issued by Mercado Pago may remain valid. Keep the enrolment method enabled to process earlier payments and preserve access.';
 $string['error:salespaused'] = 'Sales are paused. If you already paid, do not pay again.';
+
+$string['message_payment_review_subject'] = 'Payment approved, enrolment under review';
+$string['message_payment_review_body'] = 'Payment {$a->paymentid} for {$a->coursename} was approved. Enrolment needs review. Do not pay again. Contact course support.';

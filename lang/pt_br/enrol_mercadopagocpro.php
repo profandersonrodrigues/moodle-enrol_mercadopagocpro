@@ -192,7 +192,7 @@ $string['message_payment_failed_body'] = 'Olá, {$a->fullname}!
 
 O pagamento de {$a->amount} pelo curso “{$a->coursename}” não foi concluído ({$a->status}).
 
-Não houve cobrança nem matrícula. Para tentar novamente, acesse {$a->courseurl}';
+Confira o extrato antes de tentar novamente. Se houver cobrança, procure o suporte. Página do curso: {$a->courseurl}';
 $string['message_payment_failed_subject'] = 'Pagamento não concluído • {$a->coursename}';
 $string['message_payment_pending_body'] = 'Olá, {$a->fullname}!
 
@@ -368,3 +368,6 @@ $string['webhookurl_desc'] = 'Configure este endereço como destino do webhook n
 $string['salesenabled'] = 'Permitir novas vendas';
 $string['salesenabled_desc'] = 'Desmarque para impedir novos pagamentos e a retomada de checkouts pelo Moodle em todos os cursos. Links já emitidos pelo Mercado Pago podem continuar válidos. Mantenha o método ativo para processar pagamentos anteriores e preservar o acesso.';
 $string['error:salespaused'] = 'As vendas estão pausadas. Se já pagou, não refaça o pagamento.';
+
+$string['message_payment_review_subject'] = 'Pagamento aprovado, matrícula em análise';
+$string['message_payment_review_body'] = 'O pagamento {$a->paymentid} pelo curso {$a->coursename} foi aprovado. A matrícula precisa de análise. Não pague novamente. Procure o suporte do curso.';

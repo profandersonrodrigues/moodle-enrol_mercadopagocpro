@@ -395,7 +395,7 @@ class enrol_mercadopagocpro_plugin extends enrol_plugin
 
         if (isguestuser() || !isloggedin()) {
             $button = new single_button(
-                new moodle_url(get_login_url()),
+                util::plugin_url('checkout.php', ['instanceid' => $instance->id, 'loginonly' => 1]),
                 get_string('loginsite'),
                 'get',
                 single_button::BUTTON_PRIMARY

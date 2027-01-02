@@ -168,37 +168,12 @@ class api_client
             return $result;
         } catch (MPApiException $e) {
             $statuscode = $e->getStatusCode();
-            // MPResponse::getContent() is declared ": array" in the SDK, so it
-            // returns the decoded body and never a string. Casting it discarded
-            // the whole response, logged the literal "Array" and raised a PHP
-            // warning on every API error. Pass the structure through instead:
-            // util::log_error() runs it through redact() and encode_for_storage(),
-            // which scrub the sensitive values and cap the length.
-            $body = null;
-            try {
-                $body = $e->getApiResponse()->getContent();
-            } catch (\Throwable $ignored) {
-                $body = null;
-            }
-            util::log_error(
-                'Mercado Pago API error',
-                [
-                'operation' => $operation,
-                'status' => $statuscode,
-                'message' => $e->getMessage(),
-                'body' => is_string($body) ? substr($body, 0, 1000) : $body,
-                ]
-            );
-            throw new api_exception($e->getMessage(), $statuscode, $operation, $e);
+            // Raw provider and transport messages may contain personal data or credentials.
+            util::log_error('Mercado Pago API error', ['operation' => $operation, 'status' => $statuscode]);
+            throw new api_exception('Provider request failed.', $statuscode, $operation, $e);
         } catch (\Throwable $e) {
-            util::log_error(
-                'Mercado Pago transport error',
-                [
-                'operation' => $operation,
-                'message' => $e->getMessage(),
-                ]
-            );
-            throw new api_exception($e->getMessage(), 0, $operation, $e);
+            util::log_error('Mercado Pago transport error', ['operation' => $operation]);
+            throw new api_exception('Transport request failed.', 0, $operation, $e);
         }
     }
 

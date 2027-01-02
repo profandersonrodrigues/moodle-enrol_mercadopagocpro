@@ -18,6 +18,10 @@ Checkout Pro** and be enrolled automatically once the payment is credited.
 
 [Manuais em português do Brasil](docs/manuais/README.md) · Instalação, configuração, administração, atendimento de estornos e guia do estudante.
 
+## Patch 1.2.1 under review
+
+See the [security review and test limits](docs/REVISAO-1.2.1.md). The published stable downloads below remain unchanged while the patches are reviewed.
+
 ## Operação em português
 
 A matrícula funciona de forma independente. Instale o bloco para exibir o prazo e atender protocolos. Consulte o [guia do estudante](docs/manuais/estudante.md) e o [procedimento de estorno](docs/manuais/estornos.md). A devolução integral é feita no painel do vendedor. Verifique manualmente as devoluções parciais.

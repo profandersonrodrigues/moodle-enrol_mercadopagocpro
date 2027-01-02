@@ -185,6 +185,28 @@ final class webhook_binding_test extends \advanced_testcase {
         }
     }
 
+    /** A signed rejection and a repeated delivery never activate the buyer. */
+    public function test_signed_rejection_redelivery(): void {
+        [$course, $instance, $buyer, $txn] = $this->prepare_purchase(['currency' => 'BRL']);
+        foreach ([1, 2] as $event) {
+            $this->mpclient->push_payment(['id' => 1122334499, 'currency_id' => 'BRL',
+                'external_reference' => $txn->externalreference, 'status' => 'rejected',
+                'status_detail' => 'cc_rejected_insufficient_amount']);
+            $this->assertSame(200, $this->notify('1122334499', $instance, 'payment', ['id' => $event])['status']);
+            $this->assertSame(status::REJECTED, transaction::get($txn->id)->status);
+            $this->assertFalse(is_enrolled(\context_course::instance($course->id), $buyer, '', true));
+        }
+        $this->assertCount(1, $this->messagesink->get_messages_by_component_and_type('enrol_mercadopagocpro', 'payment_failed'));
+    }
+
+    public function test_api_identity_must_match_lookup(): void {
+        [$course, $instance, $buyer, $txn] = $this->prepare_purchase();
+        $this->mpclient->push_payment(['id' => 123, 'external_reference' => $txn->externalreference]);
+        $this->assertSame(200, $this->notify('1122334488', $instance)['status']);
+        $this->assertSame(status::LOCAL_CREATED, transaction::get($txn->id)->status);
+        $this->assertFalse(is_enrolled(\context_course::instance($course->id), $buyer, '', true));
+    }
+
     /** A pending attempt must not hide a later approved payment. */
     public function test_merchant_order_pending_then_approved(): void {
         [$course, $instance, $buyer, $txn] = $this->prepare_purchase();

@@ -38,6 +38,17 @@ final class plugin_test extends \advanced_testcase
 {
     use helper_trait;
 
+    public function test_guest_login_offers_only_a_local_course_return(): void {
+        $this->setup_plugin();
+        set_config('salesenabled', 1, 'enrol_mercadopagocpro');
+        [$course, $instance] = $this->create_course_with_instance();
+        $this->setGuestUser();
+        $html = enrol_get_plugin('mercadopagocpro')->enrol_page_hook($instance);
+        $this->assertStringContainsString('loginonly', $html);
+        $this->assertStringContainsString('instanceid', $html);
+        $this->assertCount(0, $this->mpclient->requests);
+    }
+
     /**
      * The plugin loads and exposes the expected defaults.
      *
