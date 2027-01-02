@@ -1,6 +1,6 @@
 # Auditoria e plano de entrega do Mercado Pago Checkout Pro
 
-**Decisão — manter em desenvolvimento.** Não liberar cobranças reais até concluir a homologação. A revisão inclui PHPUnit com respostas simuladas do Mercado Pago. O estado de qualquer instalação em produção permanece desconhecido.
+**Relatório histórico.** As decisões abaixo registram etapas anteriores ao piloto. Para a edição 1.2.0 com o bloco 1.0.0, consulte os [manuais atuais](manuais/README.md) e os [resultados do piloto](https://github.com/profandersonrodrigues/moodle-enrol_mercadopagocpro/issues/7). A publicação dos pacotes não autoriza a abertura de vendas.
 
 ## Homologação local de 23/12/2026
 

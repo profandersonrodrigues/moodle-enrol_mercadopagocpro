@@ -1,6 +1,6 @@
 # What the administrator must configure
 
-**1.1.2 upgrade** — Allow new sales defaults to off on new sites. Check the existing setting before and after upgrading. Leave the method enabled to preserve
+**1.2.0 upgrade** — Allow new sales defaults to off on new sites. Check the existing setting before and after upgrading. Leave the method enabled to preserve
 access and payment processing. The switch blocks new and resumed checkouts in Moodle
 across all courses, but does not revoke previously issued provider links. Enable sales
 only after checking every instance and completing setup.
@@ -239,9 +239,7 @@ These have defaults, and the defaults are guesses about your institution.
 
 ## Limits you should hear from us rather than discover
 
-- **Partial refunds are treated as full reversals.** Mercado Pago reports a partial refund
-  as `refunded` on the payment, with nothing distinguishing it. If you routinely refund
-  part of a fee, set `reversalaction` to *keep the enrolment* and manage access by hand.
+- **Partial refunds require individual review.** A payment status of `refunded` triggers the configured reversal policy regardless of the amount returned. No proportional access period is calculated. Check the payment and the enrolment separately.
 - **The currency list is fixed**: ARS, BRL, CLP, COP, MXN, PEN, UYU. If you collect on a
   Mercado Pago site outside that list, it must be added to `util::supported_currencies()`
   after confirming the account supports it.

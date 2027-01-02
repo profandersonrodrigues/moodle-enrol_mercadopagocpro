@@ -14,8 +14,9 @@ O **Mercado Pago Checkout Pro** registra o pagamento e gerencia a matrícula. O 
 
 ## Escopo desta edição
 
-- Matrícula **1.1.2** e bloco **0.3.1**, ambos no build `2026123102`. Veja as versões estáveis de [matrícula](https://github.com/profandersonrodrigues/moodle-enrol_mercadopagocpro/releases/tag/v1.1.2) e [bloco](https://github.com/profandersonrodrigues/moodle-block_mpaccess/releases/tag/v0.3.1).
-- O ensaio com saldo fictício na RC4 confirmou matrícula após aprovação e suspensão após devolução pelo vendedor. Consulte o [manual de estornos](estornos.md). A devolução por API não foi validada.
+- Matrícula **1.2.0** e bloco **1.0.0**, ambos no build `2027010100`. Veja as versões estáveis de [matrícula](https://github.com/profandersonrodrigues/moodle-enrol_mercadopagocpro/releases/tag/v1.2.0) e [bloco](https://github.com/profandersonrodrigues/moodle-block_mpaccess/releases/tag/v1.0.0).
+- No piloto em produção com 1.1.2 e 0.3.1, um Pix real gerou matrícula por webhook. A devolução integral pelo vendedor suspendeu a matrícula automaticamente. Os três avisos ao estudante chegaram em produção. Os dois avisos administrativos chegaram via SMTP em homologação. Não houve nova compra nesta edição.
+- Consulte as [limitações de estornos](estornos.md) e o [histórico da validação](https://github.com/profandersonrodrigues/moodle-enrol_mercadopagocpro/issues/7).
 - Mantenha **Permitir novas vendas** desmarcada durante a atualização. Confirme o estado antes e depois da instalação.
 
 ## Como distribuir

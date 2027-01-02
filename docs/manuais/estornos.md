@@ -10,6 +10,12 @@ A nova aba abre **Atividade** com o número do pagamento na pesquisa. Entre na c
 
 O atalho não autoriza nem executa a devolução. Confirme o resultado no Mercado Pago e confira o estado da matrícula no Moodle antes de encerrar o protocolo.
 
+## Devolução integral e parcial
+
+O fluxo validado é a devolução integral pelo painel do vendedor. O Moodle registra o protocolo e aplica a política de acesso ao receber a atualização confirmada. A equipe deve conferir o resultado financeiro no Mercado Pago. A devolução via API permanece fora do fluxo validado.
+
+O plugin usa o estado do pagamento. Se o provedor informar `refunded`, a política de reversão pode suspender todo o acesso daquela matrícula, mesmo em uma devolução parcial. Se o estado continuar aprovado, o bloco não confirma a devolução automaticamente. Confira o valor devolvido e o acesso antes de encerrar o protocolo. Não há cálculo de prazo proporcional.
+
 ## 1. Designar responsáveis
 
 1. Em Administração do site → Usuários → Permissões → Definir papéis, crie um papel sem arquétipo chamado **Responsável por estornos**, com nome curto `mprefundsupport`. O ZIP não cria esse papel automaticamente.

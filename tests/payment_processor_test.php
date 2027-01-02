@@ -95,6 +95,23 @@ final class payment_processor_test extends \advanced_testcase
         );
     }
 
+    /** An existing checkout may settle while new sales are paused. */
+    public function test_annual_access_while_sales_paused(): void {
+        global $DB;
+        $this->prepare(['currency' => 'BRL', 'enrolperiod' => 365 * DAYSECS]);
+        set_config('salesenabled', 0, 'enrol_mercadopagocpro');
+        $processor = new payment_processor();
+        $filter = ['enrolid' => $this->instance->id, 'userid' => $this->user->id];
+        foreach (['approved', 'approved'] as $state) {
+            $this->queue_payment(['status' => $state, 'currency_id' => 'BRL']);
+            $processor->process_payment('1122334455', transaction::get((int)$this->txn->id));
+            $row = $DB->get_record('user_enrolments', $filter, '*', MUST_EXIST);
+            $this->assertSame(365 * DAYSECS, $row->timeend - $row->timestart);
+            $this->assertEquals(ENROL_USER_ACTIVE, $row->status);
+        }
+        $this->assertSame(1, $DB->count_records('user_enrolments', $filter));
+    }
+
     /**
      * An approved payment enrols the buyer.
      *
