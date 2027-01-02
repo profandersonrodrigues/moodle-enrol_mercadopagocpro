@@ -31,7 +31,7 @@ is needed, and there is nothing to install: Moodle requires that a plugin be
 installable without an administrator running Composer.
 
 **Do not run Composer inside the plugin directory.** It installs a second copy of
-the SDK next to the bundled one. The bundled copy is byte-identical to upstream
+the SDK next to the bundled one. The bundled PHP source is byte-identical to upstream
 3.14.0 and `thirdpartylibs.xml` declares it unmodified, so a second copy makes
 that declaration false — and the plugin will keep loading the bundle regardless,
 leaving you with two versions on disk and no indication of which is in use.

@@ -5,7 +5,7 @@
 - [Joint job](https://github.com/profandersonrodrigues/moodle-enrol_mercadopagocpro/actions/runs/53234990223) on Moodle 5.2.2 and 5.3.2 with PHP 8.3 and PostgreSQL 17. Both runs passed 100 tests and 462 assertions each. The job also checked concurrent payments, upgrade with records, database restore and scheduled tasks.
 - [Block job](https://github.com/profandersonrodrigues/moodle-block_mpaccess/actions/runs/53234988243) passed 11 tests and 102 assertions on each Moodle version. These are included in the joint total.
 - Isolated Moodle 5.3.2 with Chrome 159 over local HTTPS passed four Behat scenarios and all 60 steps. These cover method creation, invalid prices and display of the purchase button. No payment was submitted.
-- Both release ZIPs upgraded an isolated Moodle 5.3.2 from 1.1.2 and 0.3.1. Two upgrade passes preserved the sales pause and the contents of the six tables compared. The schema check passed. Only version.php changed in each installable archive.
+- Both release ZIPs upgraded an isolated Moodle 5.3.2 from 1.1.2 and 0.3.1. Two upgrade passes preserved the sales pause and the contents of the six tables compared. The schema check passed. Only the version manifests and the enrolment SDK packaging README changed inside the two ZIPs.
 - The [production pilot](manuais/README.md) used the previous stable pair. The new builds were tested separately. The GitHub release does not update any live Moodle site.
 
 ## Automated tests
@@ -200,48 +200,12 @@ cd /path/to/moodle          # the Moodle root, NOT enrol/mercadopagocpro
 composer require --dev moodlehq/moodle-cs
 ```
 
-Running composer inside `enrol/mercadopagocpro` looks equivalent and is not: the
-plugin has its own `composer.json`, so composer would resolve it, install a second
-copy of the Mercado Pago SDK under `vendor/mercadopago/dx-php`, and create
-`vendor/autoload.php`. `sdk::register()` prefers that autoloader over the bundled
-sources, so the audited SDK would be silently shadowed — and the development tools
-would end up inside the plugin, ready to ship with it. `cli/diagnose.php` checks
-for both situations.
-
-Then run `phpcs` and `phpcbf` from **inside the plugin directory** so they pick up
-the bundled `.phpcs.xml`, which is the only configuration that is safe here:
+The plugin loads its bundled SDK. Run checks from the Moodle root and exclude
+third-party code. Review fixes to conditional library imports manually.
 
 ```bash
-cd public/enrol/mercadopagocpro       # drop "public/" on a pre-5.0 layout
-../../../vendor/bin/phpcs             # uses .phpcs.xml
-../../../vendor/bin/phpcbf            # same rules, applies the fixes
-cd ../../..
-php public/admin/cli/check_database_schema.php
-```
-
-The binary comes from the Moodle root `vendor/`; the ruleset comes from the
-current directory. That is why the `cd` matters.
-
-`.phpcs.xml` does two things that matter, and running `phpcbf` without it will
-damage the plugin:
-
-- **It excludes `vendor/`.** The Mercado Pago SDK is third party code and
-  `thirdpartylibs.xml` declares it unmodified. `phpcbf` reformats 246 of its 250
-  files — cosmetic, but it destroys the byte identity that makes the bundle
-  auditable and upgradeable.
-- **It disables `PEAR.Files.IncludingFile`.** That sniff rewrites a conditional
-  `require_once` into `include_once`, which is not equivalent: `include_once`
-  only warns when the file is missing, so a broken library path surfaces much
-  later as an undefined function instead of failing at the include. Moodle core
-  uses `require_once` for libraries everywhere, conditionals included.
-
-If you prefer to pass the standard explicitly, the equivalent is:
-
-```bash
-vendor/bin/phpcs --standard=moodle-extra \
-  --exclude=PEAR.Files.IncludingFile \
-  --ignore=enrol/mercadopagocpro/vendor \
-  enrol/mercadopagocpro
+vendor/bin/phpcs --standard=moodle-extra --exclude=PEAR.Files.IncludingFile --ignore='*/mercadopagocpro/vendor/*' public/enrol/mercadopagocpro
+php admin/cli/check_database_schema.php
 ```
 
 ## Manual testing with Mercado Pago test credentials

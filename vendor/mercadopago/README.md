@@ -10,12 +10,10 @@ It is bundled so the plugin can be installed on sites that do not run Composer.
 `enrol_mercadopagocpro\local\sdk` registers a PSR-4 autoloader for the
 `MercadoPago\` namespace pointing at `src/MercadoPago`.
 
-If you prefer to manage the dependency with Composer, run
+Use the copy shipped with the plugin. Install development tools only at the Moodle
+root. The plugin loads the bundled sources directly. Its diagnostic command
+reports unexpected Composer artefacts inside the plugin.
 
-    composer install --no-dev
-
-inside `enrol/mercadopagocpro`. When `enrol/mercadopagocpro/vendor/autoload.php`
-exists it takes precedence over this bundled copy.
-
-Do not edit these files: replace the whole directory when you upgrade the SDK,
-and update the version recorded in `thirdpartylibs.xml`.
+When updating the SDK, check the source files against the official tag, retain
+the licence and update the version in thirdpartylibs.xml. This README is specific
+to the Moodle distribution.

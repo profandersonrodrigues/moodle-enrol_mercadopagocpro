@@ -103,7 +103,7 @@ This repository distributes the enrolment plugin. The [optional block](https://g
 4. Configure the credentials in **Site administration ▸ Plugins ▸ Enrolments ▸ Mercado Pago Checkout Pro**.
 5. Optionally extract the block ZIP under `public/blocks/` so the manifest is `public/blocks/mpaccess/version.php`. Complete Notifications again, configure cron and add the block to the course. Assign refund support at course level.
 
-The official Mercado Pago PHP SDK is bundled under `vendor/mercadopago`, so no Composer step is required — and Composer must not be run inside the plugin directory. The bundled copy is byte-identical to upstream 3.14.0 and declared as such in `thirdpartylibs.xml`; a second copy installed alongside it would make that declaration false. The settings page reports the detected SDK version.
+The official Mercado Pago PHP SDK is bundled under `vendor/mercadopago`, so no Composer step is required — and Composer must not be run inside the plugin directory. The bundled PHP source is byte-identical to upstream 3.14.0 and declared as such in `thirdpartylibs.xml`; a second copy installed alongside it would make that declaration false. The settings page reports the detected SDK version.
 
 See [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) for the full production checklist.
 
