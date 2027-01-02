@@ -31,7 +31,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: profandersonrodrigues/moodle-block_mpaccess
-          ref: 8789acc5ccc80bec987fe68c51cf38d395cbf449
+          ref: 322137dd38ffa2b54bde1419cf49723b7c42f21e
           path: block
           persist-credentials: false
       - uses: actions/checkout@v4
