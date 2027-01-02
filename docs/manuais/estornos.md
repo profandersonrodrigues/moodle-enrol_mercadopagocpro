@@ -10,15 +10,11 @@ A nova aba abre **Atividade** com o número do pagamento na pesquisa. Entre na c
 
 O atalho não autoriza nem executa a devolução. Confirme o resultado no Mercado Pago e confira o estado da matrícula no Moodle antes de encerrar o protocolo.
 
-## Tratamento adicional na matrícula 1.2.1 em revisão
-
-Uma indicação explícita de devolução parcial ou valor devolvido divergente no estado `refunded` mantém o estado anterior para conferência manual. Confira o detalhe da transação e o painel do vendedor. Se o provedor informar `refunded` sem valor devolvido nem indicação parcial, permanece a política de reversão integral descrita abaixo. Não existe rateio automático dos dias de acesso.
-
 ## Devolução integral e parcial
 
-O fluxo validado é a devolução integral pelo painel do vendedor. O Moodle registra o protocolo e aplica a política de acesso ao receber a atualização confirmada. A equipe deve conferir o resultado financeiro no Mercado Pago. A devolução via API permanece fora do fluxo validado.
+O fluxo validado é a devolução integral pelo painel do vendedor. O Moodle registra o protocolo e aplica a política de acesso ao receber a atualização confirmada. A devolução via API permanece fora do fluxo validado.
 
-O plugin usa o estado do pagamento. Se o provedor informar `refunded`, a política de reversão pode suspender todo o acesso daquela matrícula, mesmo em uma devolução parcial. Se o estado continuar aprovado, o bloco não confirma a devolução automaticamente. Confira o valor devolvido e o acesso antes de encerrar o protocolo. Não há cálculo de prazo proporcional.
+A partir da matrícula 1.2.1, uma indicação explícita de devolução parcial ou valor devolvido divergente no estado `refunded` mantém o estado anterior para conferência manual. Se o provedor informar `refunded` sem valor devolvido nem indicação parcial, a política de reversão integral pode suspender toda a matrícula. Confira o valor devolvido e o acesso antes de encerrar o protocolo. Não há cálculo de prazo proporcional.
 
 ## 1. Designar responsáveis
 

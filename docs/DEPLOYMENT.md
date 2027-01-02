@@ -16,13 +16,13 @@
 
 ## Install
 
-Use the [installable release](https://github.com/profandersonrodrigues/moodle-enrol_mercadopagocpro/releases/tag/v1.2.0) and its matching checksum. Back up code, database and Moodle data before replacing any files. Test the restore on a separate site. In a new installation, run these commands from the Moodle root with the downloaded files stored outside the public directory.
+Use the [installable release](https://github.com/profandersonrodrigues/moodle-enrol_mercadopagocpro/releases/tag/v1.2.1) and its matching checksum. Back up code, database and Moodle data before replacing any files. Test the restore on a separate site. In a new installation, run these commands from the Moodle root with the downloaded files stored outside the public directory.
 
 ```bash
-shasum -a 256 -c enrol_mercadopagocpro-1.2.0.zip.sha256 && unzip -q enrol_mercadopagocpro-1.2.0.zip -d public/enrol/
+shasum -a 256 -c enrol_mercadopagocpro-1.2.1.zip.sha256 && unzip -q enrol_mercadopagocpro-1.2.1.zip -d public/enrol/
 ```
 
-After a successful checksum and extraction, complete the installation under **Site administration → Notifications**. Keep **Allow new sales** unchecked. Enable the method through **Site administration → Plugins → Enrolments → Manage enrol plugins** without changing the other methods. Install the [optional block](https://github.com/profandersonrodrigues/moodle-block_mpaccess/releases/tag/v1.0.0) after the enrolment plugin.
+After a successful checksum and extraction, complete the installation under **Site administration → Notifications**. Keep **Allow new sales** unchecked. Enable the method through **Site administration → Plugins → Enrolments → Manage enrol plugins** without changing the other methods. Install the [optional block](https://github.com/profandersonrodrigues/moodle-block_mpaccess/releases/tag/v1.0.1) after the enrolment plugin.
 
 ### The SDK
 

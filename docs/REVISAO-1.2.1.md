@@ -1,6 +1,6 @@
 # Revisão de segurança e regressão de 02/01/2027
 
-Versões propostas para revisão, sem implantação em produção. O build 2027010200 identifica o Checkout Pro 1.2.1 e o bloco 1.0.1. O esquema de dados permanece inalterado. Esta é uma revisão interna de código e de testes de regressão, sem certificação independente.
+Versões estáveis. A publicação não altera o Moodle de produção. O build 2027010200 identifica o Checkout Pro 1.2.1 e o bloco 1.0.1. O esquema de dados permanece inalterado. Esta é uma revisão interna de código e de testes de regressão, sem certificação independente.
 
 ## Controles e resultados
 

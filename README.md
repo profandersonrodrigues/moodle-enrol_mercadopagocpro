@@ -7,7 +7,7 @@
 `enrol_mercadopagocpro` lets students pay for a course through **Mercado Pago
 Checkout Pro** and be enrolled automatically once the payment is credited.
 
-**1.2.0** defaults to paused sales on new installations. Upgrades preserve existing settings. Check the sales switch before and after updating. See [sales settings](docs/ADMINISTRATOR-SETUP.md).
+**1.2.1** defaults to paused sales on new installations. Upgrades preserve existing settings. Check the sales switch before and after updating. See [sales settings](docs/ADMINISTRATOR-SETUP.md).
 
 - **Component:** `enrol_mercadopagocpro`
 - **Directory:** `enrol/mercadopagocpro`
@@ -18,9 +18,9 @@ Checkout Pro** and be enrolled automatically once the payment is credited.
 
 [Manuais em português do Brasil](docs/manuais/README.md) · Instalação, configuração, administração, atendimento de estornos e guia do estudante.
 
-## Patch 1.2.1 under review
+## Patch 1.2.1
 
-See the [security review and test limits](docs/REVISAO-1.2.1.md). The published stable downloads below remain unchanged while the patches are reviewed.
+See the [security review and test limits](docs/REVISAO-1.2.1.md). Read the [known limitations](docs/manuais/README.md) before enabling sales.
 
 ## Operação em português
 
@@ -28,7 +28,7 @@ A matrícula funciona de forma independente. Instale o bloco para exibir o prazo
 
 ## Stable releases
 
-[Checkout Pro 1.2.0](https://github.com/profandersonrodrigues/moodle-enrol_mercadopagocpro/releases/tag/v1.2.0) and [Meu acesso ao curso 1.0.0](https://github.com/profandersonrodrigues/moodle-block_mpaccess/releases/tag/v1.0.0) retain the runtime behaviour and schema of 1.1.2 and 0.3.1. Use the component ZIPs under Releases and verify SHA-256 before installation. See the [production pilot and limitations](docs/manuais/README.md). The optional [block_mpaccess](https://github.com/profandersonrodrigues/moodle-block_mpaccess) displays paid access dates and handles refund support requests. Staff can open the seller’s activity filtered by payment number for BRL requests. Closing a request does not transfer funds. A full test refund from the seller dashboard triggered automatic suspension on RC4. A separate test purchase using a new RC4 preference with `source_news=webhooks` delivered a signed payment event and activated one 30-day enrolment. A full refund of that same purchase triggered a single automatic suspension despite multiple signed updates. See the [checkout results](docs/HOMOLOGACAO-CHECKOUT.md) and [block setup guide](docs/ACESSO-E-AVISOS.md) in Portuguese.
+[Checkout Pro 1.2.1](https://github.com/profandersonrodrigues/moodle-enrol_mercadopagocpro/releases/tag/v1.2.1) and [Meu acesso ao curso 1.0.1](https://github.com/profandersonrodrigues/moodle-block_mpaccess/releases/tag/v1.0.1) update payment processing and access notices without changing the database schema. Use the component ZIPs under Releases and verify SHA-256 before installation. See the [production pilot and limitations](docs/manuais/README.md). The optional [block_mpaccess](https://github.com/profandersonrodrigues/moodle-block_mpaccess) displays paid access dates and handles refund support requests. Staff can open the seller’s activity filtered by payment number for BRL requests. Closing a request does not transfer funds. A full test refund from the seller dashboard triggered automatic suspension on RC4. A separate test purchase using a new RC4 preference with `source_news=webhooks` delivered a signed payment event and activated one 30-day enrolment. A full refund of that same purchase triggered a single automatic suspension despite multiple signed updates. See the [checkout results](docs/HOMOLOGACAO-CHECKOUT.md) and [block setup guide](docs/ACESSO-E-AVISOS.md) in Portuguese.
 
 ## How it works
 
