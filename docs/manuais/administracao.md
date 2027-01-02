@@ -2,6 +2,12 @@
 
 **Objetivo** — conferir se o estado financeiro, a matrícula e o protocolo contam a mesma história. Cada um tem fonte própria. Use o Mercado Pago para conferir a operação financeira, o Moodle para verificar o acesso e o bloco para acompanhar o atendimento.
 
+## Avisos de pagamento na versão 1.2.1
+
+O cron pode repetir até três vezes o envio de um aviso recusado pelo serviço de mensagens do Moodle. A tarefa confere o destinatário, as permissões e o estado atual do pagamento. Confira as tarefas avulsas e os registros do servidor de e-mail. A aceitação pelo Moodle não comprova entrega na caixa postal. O mecanismo não detecta devoluções posteriores do servidor SMTP.
+
+O Moodle cuida da criação de contas e do login por Google. O plugin não envia um segundo aviso de criação de conta. A mensagem de boas-vindas ao curso é independente da confirmação de pagamento. Desative a mensagem de boas-vindas da instância se quiser apenas a confirmação. O retorno após login abre o curso e não inicia uma compra automaticamente.
+
 ## Conferir uma transação
 
 1. No curso, abra Participantes → Métodos de inscrição. Na instância correta, use o ícone de relatório **Transações do Mercado Pago**. A lista de participantes também pode oferecer uma ação de relatório individual.

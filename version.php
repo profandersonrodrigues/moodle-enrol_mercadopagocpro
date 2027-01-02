@@ -25,9 +25,9 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version   = 2027010100;                  // Plugin version (YYYYMMDDXX).
+$plugin->version   = 2027010200;                  // Plugin version (YYYYMMDDXX).
 $plugin->requires  = 2026042002.00;               // Moodle 5.2.2 or later within supported branches.
 $plugin->supported = [502, 503];                  // Supported Moodle branches.
 $plugin->component = 'enrol_mercadopagocpro';      // Full name of the plugin.
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = 'v1.2.0';
+$plugin->release   = 'v1.2.1';

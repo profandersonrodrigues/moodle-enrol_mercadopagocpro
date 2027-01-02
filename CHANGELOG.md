@@ -4,6 +4,10 @@ All notable changes to `enrol_mercadopagocpro` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.1] - Unreleased
+
+Build `2027010200`. Check course visibility before starting or resuming checkout. Return guests to the local course after login. Review payment identity, partial refunds and late events. Minimise provider error logs. Add targeted retries for failed Moodle message submissions and an enrolment review notice. No schema change.
+
 ## [1.2.0] - 2027-01-01
 
 Stable build `2027010100`. Added regression coverage for duplicate annual BRL approvals during a sales pause. Updated the deployment guide and refund limits. Runtime and database schema unchanged from 1.1.2. Existing sales settings are preserved.

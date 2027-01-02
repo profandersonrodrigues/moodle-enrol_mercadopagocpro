@@ -44,6 +44,11 @@ class payment_notifier
      * @var string Payment refunded or charged back.
      */
     public const EVENT_REVERSED = 'reversed';
+    public const EVENT_REVIEW = 'review';
+
+    /** A retry targets one recipient only, with fresh Moodle permissions. */
+    public function __construct(private ?int $retryrecipient = null) {
+    }
 
     /**
      * @var array<string,string> Event to message provider mapping.
@@ -52,13 +57,14 @@ class payment_notifier
         self::EVENT_APPROVED => 'payment_approved',
         self::EVENT_PENDING => 'payment_pending',
         self::EVENT_FAILED => 'payment_failed',
+        self::EVENT_REVIEW => 'payment_failed',
         self::EVENT_REVERSED => 'payment_reversed',
     ];
 
     /**
      * @var string[] Events that also notify course staff.
      */
-    private const STAFF_EVENTS = [self::EVENT_APPROVED, self::EVENT_REVERSED];
+    private const STAFF_EVENTS = [self::EVENT_APPROVED, self::EVENT_REVERSED, self::EVENT_REVIEW];
 
     /**
      * Send the notifications for one event.
@@ -110,13 +116,15 @@ class payment_notifier
             }
             $buyerdata = clone $a;
             $buyerdata->amount = $this->format_amount($transaction);
-            $this->send_to_user($event, $user, $course, $buyerdata);
+            if ($this->retryrecipient === null || $this->retryrecipient === (int)$user->id) {
+                $this->send_to_user($event, $user, $course, $buyerdata, $transaction);
+            }
         } finally {
             force_current_language($previous);
         }
 
         if (in_array($event, self::STAFF_EVENTS, true)) {
-            $this->send_to_staff($event, $context, $course, $user, $a);
+            $this->send_to_staff($event, $context, $course, $user, $a, $transaction);
         }
     }
 
@@ -127,18 +135,21 @@ class payment_notifier
      * @param  \stdClass $user
      * @param  \stdClass $course
      * @param  \stdClass $a      placeholders
+     * @param  \stdClass $transaction Payment used for retry validation.
      * @return void
      */
-    protected function send_to_user(string $event, \stdClass $user, \stdClass $course, \stdClass $a): void {
+    protected function send_to_user(string $event, \stdClass $user, \stdClass $course, \stdClass $a,
+            \stdClass $transaction): void {
         $provider = self::PROVIDERS[$event];
+        $key = $event === self::EVENT_REVIEW ? 'payment_review' : $provider;
 
         $message = new message();
         $message->component = 'enrol_mercadopagocpro';
         $message->name = $provider;
         $message->userfrom = \core_user::get_noreply_user();
         $message->userto = $user;
-        $message->subject = get_string('message_' . $provider . '_subject', 'enrol_mercadopagocpro', $a);
-        $message->fullmessage = get_string('message_' . $provider . '_body', 'enrol_mercadopagocpro', $a);
+        $message->subject = get_string('message_' . $key . '_subject', 'enrol_mercadopagocpro', $a);
+        $message->fullmessage = get_string('message_' . $key . '_body', 'enrol_mercadopagocpro', $a);
         $message->fullmessageformat = FORMAT_PLAIN;
         $message->fullmessagehtml = text_to_html($message->fullmessage, false, false, true);
         $message->smallmessage = $message->subject;
@@ -147,7 +158,7 @@ class payment_notifier
         $message->contexturlname = $a->coursename;
         $message->courseid = $course->id;
 
-        message_send($message);
+        $this->deliver($message, $event, $transaction);
     }
 
     /**
@@ -158,6 +169,7 @@ class payment_notifier
      * @param  \stdClass       $course
      * @param  \stdClass       $buyer
      * @param  \stdClass       $a
+     * @param  \stdClass       $transaction Payment used for retry validation.
      * @return void
      */
     protected function send_to_staff(
@@ -166,18 +178,26 @@ class payment_notifier
         \stdClass $course,
         \stdClass $buyer,
         \stdClass $a,
+        \stdClass $transaction,
     ): void {
         $recipients = get_users_by_capability($context, 'enrol/mercadopagocpro:viewtransactions', 'u.*');
         if (!$recipients) {
             return;
         }
 
-        $stringkey = $event === self::EVENT_APPROVED ? 'staffapproved' : 'staffreversed';
+        $stringkey = match ($event) {
+            self::EVENT_APPROVED => 'staffapproved',
+            self::EVENT_REVIEW => 'payment_review',
+            default => 'staffreversed',
+        };
         $subject = get_string('message_' . $stringkey . '_subject', 'enrol_mercadopagocpro', $a);
         $body = get_string('message_' . $stringkey . '_body', 'enrol_mercadopagocpro', $a);
         $reporturl = util::plugin_url('transactions.php', ['courseid' => $course->id])->out(false);
 
         foreach ($recipients as $recipient) {
+            if ($this->retryrecipient !== null && $this->retryrecipient !== (int)$recipient->id) {
+                continue;
+            }
             if ((int)$recipient->id === (int)$buyer->id || !empty($recipient->deleted)) {
                 continue;
             }
@@ -196,8 +216,43 @@ class payment_notifier
             $message->contexturlname = get_string('transactions', 'enrol_mercadopagocpro');
             $message->courseid = $course->id;
 
-            message_send($message);
+            $this->deliver($message, $event, $transaction);
         }
+    }
+
+    /** Retry only failures signalled by Moodle, never a successful handoff. */
+    protected function deliver(message $message, string $event, \stdClass $transaction): void {
+        $preferences = get_message_output_default_preferences();
+        if (!empty($preferences->{$message->component . '_' . $message->name . '_disable'})
+                || !empty($message->userto->suspended)) {
+            return;
+        }
+        try {
+            if ($this->submit($message) !== false) {
+                return;
+            }
+        } catch (\Throwable $e) {
+            // Do not persist exception text, message bodies or SMTP details.
+        }
+        if ($this->retryrecipient !== null) {
+            throw new \RuntimeException('Payment notification not accepted.');
+        }
+        $task = new \enrol_mercadopagocpro\task\retry_notification();
+        $task->set_component('enrol_mercadopagocpro');
+        $task->set_custom_data([
+            'txn' => (int)$transaction->id,
+            'payment' => (string)$transaction->paymentid,
+            'event' => $event,
+            'recipient' => (int)$message->userto->id,
+        ]);
+        $task->set_attempts_available(3);
+        $task->set_next_run_time(time() + MINSECS);
+        \core\task\manager::queue_adhoc_task($task, true);
+    }
+
+    /** Moodle messaging boundary. */
+    protected function submit(message $message) {
+        return message_send($message);
     }
 
     /**

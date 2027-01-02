@@ -4,6 +4,10 @@ Use a mesma conta Moodle para pagar, abrir o curso e acompanhar pedidos de estor
 
 Se as vendas estiverem pausadas, a opção de compra fica oculta. Se o curso estiver oculto ou seu acesso tiver terminado, use o canal de suporte da instituição ou o link de atendimento recebido por e-mail.
 
+## Matrículas simultâneas no bloco 1.0.1
+
+Se outra matrícula ativa durar mais, a data exibida corresponde ao fim da matrícula paga. O bloco informa que há outra matrícula em vigor. Se o pagamento foi aprovado e a matrícula está em análise, não pague de novo. Informe o identificador da operação ao suporte pelo canal privado da instituição.
+
 ## Como pagar e entrar no curso
 
 1. Entre no Moodle e abra o curso. Confira o nome, o valor, a moeda, o prazo oferecido e as condições de parcelamento.

@@ -97,6 +97,10 @@ class payment_processor
             return processing_result::retry($e->getMessage(), $e->is_retryable());
         }
 
+        if ((string)($payment->id ?? '') !== $paymentid) {
+            return processing_result::ignored('Payment lookup returned another identifier.');
+        }
+
         if ($transaction === null) {
             $reference = (string)($payment->external_reference ?? '');
             $transaction = $reference !== '' ? transaction::get_by_reference($reference) : null;
@@ -254,10 +258,28 @@ class payment_processor
 
         try {
             // Re-read inside the lock so concurrent callers see each other's writes.
-            $transaction = transaction::get((int)$transaction->id) ?? $transaction;
+            $transaction = transaction::get((int)$transaction->id);
+            if (!$transaction || (int)$transaction->enrolid !== (int)$instance->id
+                    || $transaction->externalreference !== $reference) {
+                return processing_result::ignored('Transaction no longer matches the payment.');
+            }
 
             $newstatus = (string)($payment->status ?? '');
             $previousstatus = (string)$transaction->status;
+
+            // Do not let an older checkout attempt replace a settled payment.
+            if (!empty($transaction->timeapproved) && !empty($transaction->paymentid)
+                    && (string)$transaction->paymentid !== (string)($payment->id ?? '')) {
+                return processing_result::ignored('Different payment after approval. Review manually.');
+            }
+            if (!empty($transaction->timeapproved) && in_array($newstatus,
+                    [status::PENDING, status::IN_PROCESS, status::AUTHORIZED, status::REJECTED], true)) {
+                return processing_result::ignored('Stale attempt after approval.');
+            }
+            if (in_array($previousstatus, [status::REFUNDED, status::CHARGED_BACK], true)
+                    && !in_array($newstatus, [status::REFUNDED, status::CHARGED_BACK], true)) {
+                return processing_result::ignored('Already reversed. Review manually.');
+            }
 
             $fields = [
                 'paymentid' => (string)($payment->id ?? $transaction->paymentid),
@@ -283,6 +305,17 @@ class payment_processor
             $paidamount = (float)($payment->transaction_amount ?? 0);
             $paidcurrency = (string)($payment->currency_id ?? '');
             $amountok = $this->amount_matches($paidamount, $paidcurrency, $transaction);
+
+            // A partial refund is not evidence of a full reversal. Retain the
+            // previous binding and access until the operator reviews it.
+            $refunded = $payment->transaction_amount_refunded ?? null;
+            if (($payment->status_detail ?? '') === 'partially_refunded'
+                    || ($newstatus === status::REFUNDED && (!$amountok || ($refunded !== null
+                    && round((float)$refunded * 100) !== round($paidamount * 100))))
+                    || ($newstatus === status::APPROVED && (float)$refunded > 0)) {
+                transaction::record_error((int)$transaction->id, 'Refund amount requires manual review.');
+                return processing_result::ignored('Refund amount requires manual review.');
+            }
 
             if (!$amountok && in_array($newstatus, status::granting(), true)) {
                 $fields['lasterror'] = 'Approved payment does not match the expected amount or currency.';
@@ -351,10 +384,20 @@ class payment_processor
                         (int)$transaction->id,
                         'Course reached its maximum number of enrolled users.'
                     );
-                    $this->notify(payment_notifier::EVENT_FAILED, $instance, $transaction, $settings);
+                    if ($previousstatus !== status::APPROVED) {
+                        $this->notify(payment_notifier::EVENT_REVIEW, $instance, $transaction, $settings);
+                    }
                     return processing_result::ignored('Course is full.');
                 }
-                enrolment_manager::activate($instance, $transaction, $settings);
+                try {
+                    enrolment_manager::activate($instance, $transaction, $settings);
+                } catch (\Throwable $e) {
+                    transaction::record_error((int)$transaction->id, 'Approved payment requires enrolment review.');
+                    if ($previousstatus !== status::APPROVED) {
+                        $this->notify(payment_notifier::EVENT_REVIEW, $instance, $transaction, $settings);
+                    }
+                    return processing_result::retry('Approved payment requires enrolment review.', true);
+                }
                 $transaction = transaction::update(
                     (int)$transaction->id,
                     ['enrolmentstate' => status::ENROLMENT_ACTIVE]
@@ -371,8 +414,14 @@ class payment_processor
             if (in_array($state, [status::ENROLMENT_ACTIVE, status::ENROLMENT_PENDING], true)) {
                 $resultingstate = enrolment_manager::revoke($instance, $transaction, $settings);
                 $transaction = transaction::update((int)$transaction->id, ['enrolmentstate' => $resultingstate]);
-                payment_reversed::create_from_transaction($instance, $transaction)->trigger();
-                $this->notify(payment_notifier::EVENT_REVERSED, $instance, $transaction, $settings);
+                if (!in_array($previousstatus, status::reversing(), true)) {
+                    payment_reversed::create_from_transaction($instance, $transaction)->trigger();
+                }
+            }
+            if (!in_array($previousstatus, status::reversing(), true)) {
+                $event = $newstatus === status::CANCELLED && empty($transaction->timeapproved)
+                    ? payment_notifier::EVENT_FAILED : payment_notifier::EVENT_REVERSED;
+                $this->notify($event, $instance, $transaction, $settings);
             }
             return processing_result::handled($resultingstate, $newstatus);
         }
@@ -387,7 +436,9 @@ class payment_processor
             }
             if ($previousstatus !== $newstatus) {
                 $this->trigger_updated($instance, $transaction, $previousstatus);
-                $this->notify(payment_notifier::EVENT_PENDING, $instance, $transaction, $settings);
+                if (!in_array($previousstatus, [status::PENDING, status::IN_PROCESS, status::AUTHORIZED], true)) {
+                    $this->notify(payment_notifier::EVENT_PENDING, $instance, $transaction, $settings);
+                }
             }
             return processing_result::handled((string)$transaction->enrolmentstate, $newstatus);
         }
@@ -506,7 +557,7 @@ class payment_processor
             (new payment_notifier())->send($event, $instance, $transaction);
         } catch (\Throwable $e) {
             util::log_error(
-                'Notification could not be sent: ' . $e->getMessage(),
+                'Notification could not be sent',
                 [
                 'event' => $event,
                 'txnid' => (int)$transaction->id,

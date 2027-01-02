@@ -39,6 +39,26 @@ final class checkout_service_test extends \advanced_testcase
 {
     use helper_trait;
 
+    public function test_hidden_course_cannot_resume_an_offer_without_permission(): void {
+        global $DB;
+        $this->setup_plugin();
+        set_config('salesenabled', 1, 'enrol_mercadopagocpro');
+        [$course, $instance] = $this->create_course_with_instance();
+        $user = $this->getDataGenerator()->create_user();
+        $this->setUser($user);
+        $this->mpclient->push_preference();
+        $service = new checkout_service();
+        $service->start($instance, $user);
+        $DB->set_field('course', 'visible', 0, ['id' => $course->id]);
+        try {
+            $service->start($instance, $user);
+            $this->fail('A hidden course cannot resume a purchase.');
+        } catch (\moodle_exception $e) {
+            $this->assertSame('error:notavailable', $e->errorcode);
+        }
+        $this->assertCount(1, $this->mpclient->requests);
+    }
+
     /**
      * A checkout writes a transaction, calls the API once and returns the init_point.
      *
@@ -234,6 +254,7 @@ final class checkout_service_test extends \advanced_testcase
         $this->assertCount(1, $records);
         $record = reset($records);
         $this->assertNotEmpty($record->lasterror);
+        $this->assertStringNotContainsString('invalid_token', $record->lasterror);
         $this->assertEmpty($record->preferenceid);
     }
 

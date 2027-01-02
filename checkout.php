@@ -34,6 +34,16 @@ $instance = $DB->get_record('enrol', ['id' => $instanceid, 'enrol' => 'mercadopa
 $course = $DB->get_record('course', ['id' => $instance->courseid], '*', MUST_EXIST);
 $context = context_course::instance($course->id, MUST_EXIST);
 
+// Resume on the local course page, never replay a purchase after authentication.
+if (optional_param('loginonly', false, PARAM_BOOL)) {
+    $destination = new moodle_url('/course/view.php', ['id' => $course->id]);
+    if (!isloggedin() || isguestuser()) {
+        $SESSION->wantsurl = $destination->out(false);
+        redirect(get_login_url());
+    }
+    redirect($destination);
+}
+
 require_login();
 require_sesskey();
 

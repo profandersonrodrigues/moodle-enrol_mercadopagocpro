@@ -39,6 +39,74 @@ final class payment_processor_test extends \advanced_testcase
 {
     use helper_trait;
 
+    private function settle(array $fields): void {
+        $this->queue_payment($fields);
+        (new payment_processor())->process_payment((string)($fields['id'] ?? '1122334455'), $this->txn);
+    }
+
+    public function test_partial_then_full_and_late_approval(): void {
+        $this->prepare([], ['reversalaction' => instance_settings::REVERSAL_SUSPEND]);
+        $this->settle(['status' => 'approved']);
+        foreach (['approved', 'refunded'] as $status) {
+            $this->settle(['status' => $status, 'transaction_amount_refunded' => 25]);
+            $txn = transaction::get($this->txn->id);
+            $this->assertSame('approved', $txn->status);
+            $this->assertStringContainsString('manual review', $txn->lasterror);
+            $this->assertSame(status::ENROLMENT_ACTIVE, $txn->enrolmentstate);
+        }
+        $this->settle(['status' => 'refunded', 'id' => 222]);
+        $this->settle(['status' => 'pending']);
+        $this->assertSame('approved', transaction::get($this->txn->id)->status);
+        $this->settle(['status' => 'refunded', 'transaction_amount_refunded' => 100]);
+        $this->settle(['status' => 'approved']);
+        $txn = transaction::get($this->txn->id);
+        $this->assertSame('refunded', $txn->status);
+        $this->assertSame(status::ENROLMENT_SUSPENDED, $txn->enrolmentstate);
+    }
+
+    public function test_keep_access_does_not_repeat_refund_notice(): void {
+        $this->prepare([], ['reversalaction' => instance_settings::REVERSAL_KEEP]);
+        $this->settle(['status' => 'approved']);
+        $this->settle(['status' => 'refunded']);
+        $this->settle(['status' => 'refunded']);
+        $this->assertSame(status::ENROLMENT_ACTIVE, transaction::get($this->txn->id)->enrolmentstate);
+        $this->assertCount(1, $this->messagesink->get_messages_by_component_and_type('enrol_mercadopagocpro', 'payment_reversed'));
+    }
+
+    public function test_pending_and_cancelled_once_per_stage(): void {
+        $this->prepare();
+        foreach (['pending', 'in_process', 'cancelled', 'cancelled'] as $status) {
+            $this->settle(['status' => $status]);
+        }
+        foreach (['payment_pending', 'payment_failed'] as $type) {
+            $this->assertCount(1, $this->messagesink->get_messages_by_component_and_type('enrol_mercadopagocpro', $type));
+        }
+    }
+
+    public function test_retry_deduplicates_and_drops_obsolete_messages(): void {
+        $this->prepare();
+        $this->settle(['status' => 'pending']);
+        $txn = transaction::get($this->txn->id);
+        $sender = new class extends local\payment_notifier {
+            protected function submit(\core\message\message $message) {
+                return false;
+            }
+        };
+        $sender->send('pending', $this->instance, $txn);
+        $sender->send('pending', $this->instance, $txn);
+        $tasks = \core\task\manager::get_adhoc_tasks(task\retry_notification::class);
+        $this->assertCount(1, $tasks);
+        $task = reset($tasks);
+        $this->assertSame(3, $task->get_attempts_available());
+        $this->messagesink->clear();
+        $task->execute();
+        $this->assertCount(1, $this->messagesink->get_messages_by_component_and_type('enrol_mercadopagocpro', 'payment_pending'));
+        $this->settle(['status' => 'approved']);
+        $this->messagesink->clear();
+        $task->execute();
+        $this->assertCount(0, $this->messagesink->get_messages());
+    }
+
     /**
      * @var \stdClass
      */
@@ -469,6 +537,7 @@ final class payment_processor_test extends \advanced_testcase
         $othertxn = transaction::create($this->instance, $other, instance_settings::from_instance($this->instance));
         $this->mpclient->push_payment(
             [
+            'id' => 999,
             'external_reference' => $othertxn->externalreference,
             'status' => 'approved',
             ]
@@ -482,5 +551,9 @@ final class payment_processor_test extends \advanced_testcase
         $context = \context_course::instance($this->course->id);
         $this->assertFalse(is_enrolled($context, $this->user));
         $this->assertTrue(is_enrolled($context, $other, '', true));
+        $this->settle(['status' => 'approved']);
+        $reviews = $this->messagesink->get_messages_by_component_and_type('enrol_mercadopagocpro', 'payment_failed');
+        $this->assertCount(1, $reviews);
+        $this->assertStringContainsString('Do not pay again', reset($reviews)->fullmessage);
     }
 }

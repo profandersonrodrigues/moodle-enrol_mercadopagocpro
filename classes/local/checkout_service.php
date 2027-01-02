@@ -64,6 +64,12 @@ class checkout_service
         $settings = instance_settings::from_instance($instance);
         $this->validate($instance, $user, $settings);
 
+        $course = $DB->get_record('course', ['id' => $instance->courseid], '*', MUST_EXIST);
+        if (!$course->visible && !has_capability('moodle/course:viewhiddencourses',
+                \context_course::instance($course->id), $user)) {
+            throw new \moodle_exception('error:notavailable', 'enrol_mercadopagocpro');
+        }
+
         // Reuse a still valid preference so a double click does not create two.
         $existing = transaction::get_reusable((int)$instance->id, (int)$user->id, $settings);
         if ($existing !== null) {
@@ -74,7 +80,6 @@ class checkout_service
             throw new \moodle_exception('error:ratelimited', 'enrol_mercadopagocpro');
         }
 
-        $course = $DB->get_record('course', ['id' => $instance->courseid], '*', MUST_EXIST);
         $credentials = credentials::resolve($instance);
         if (!$credentials->is_usable()) {
             throw new \moodle_exception('error:nocredentials', 'enrol_mercadopagocpro');
